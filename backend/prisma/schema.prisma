@@ -1,0 +1,215 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String   @id @default(uuid())
+  name           String
+  email          String   @unique
+  passwordHash   String
+  role           String   @default("STUDENT") // STUDENT, ADMIN
+  avatarUrl      String?
+  location       String?
+  
+  profile        StudentProfile?
+  
+  capitals       UserCapital[]
+  capitalHistory CapitalHistory[]
+  missions       UserMission[]
+  missionSteps   UserMissionStep[]
+  savedOpps      UserSavedOpportunity[]
+  notifications  Notification[]
+  
+  createdAt      DateTime @default(now())
+}
+
+model StudentProfile {
+  id               String @id @default(uuid())
+  userId           String @unique
+  user             User   @relation(fields: [userId], references: [id])
+  
+  age              Int?
+  city             String?
+  state            String?
+  educationLevel   String?  
+  schoolType       String?  
+  interests        String[] 
+  shortTermGoals   String[]
+  challenges       String[]
+  socioeconomicCtx Json?    
+}
+
+model CapitalType {
+  id          String   @id @default(uuid())
+  name        String   @unique // ECONOMIC, CULTURAL, SOCIAL, SYMBOLIC, EMOTIONAL
+  description String?
+  icon        String?
+
+  userCapitals    UserCapital[]
+  capitalHistory  CapitalHistory[]
+  missionRewards  MissionReward[]
+  opportunityCaps OpportunityCapital[]
+}
+
+model UserCapital {
+  id             String      @id @default(uuid())
+  userId         String
+  user           User        @relation(fields: [userId], references: [id])
+  capitalTypeId  String
+  capitalType    CapitalType @relation(fields: [capitalTypeId], references: [id])
+  
+  level          Int         @default(1)
+  currentPoints  Int         @default(0)
+
+  @@unique([userId, capitalTypeId])
+}
+
+model CapitalHistory {
+  id             String      @id @default(uuid())
+  userId         String
+  user           User        @relation(fields: [userId], references: [id])
+  capitalTypeId  String
+  capitalType    CapitalType @relation(fields: [capitalTypeId], references: [id])
+
+  pointsGained   Int
+  reason         String      
+  createdAt      DateTime    @default(now())
+}
+
+model Mission {
+  id             String   @id @default(uuid())
+  title          String
+  description    String
+  difficulty     String   // EASY, MEDIUM, HARD
+  
+  steps          MissionStep[]
+  rewards        MissionReward[]
+  userMissions   UserMission[]
+}
+
+model MissionStep {
+  id             String   @id @default(uuid())
+  missionId      String
+  mission        Mission  @relation(fields: [missionId], references: [id])
+  order          Int
+  title          String
+  description    String
+
+  userSteps      UserMissionStep[]
+}
+
+model MissionReward {
+  id             String      @id @default(uuid())
+  missionId      String
+  mission        Mission     @relation(fields: [missionId], references: [id])
+  capitalTypeId  String
+  capitalType    CapitalType @relation(fields: [capitalTypeId], references: [id])
+  points         Int
+}
+
+model UserMission {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  missionId    String
+  mission      Mission  @relation(fields: [missionId], references: [id])
+  
+  status       String   @default("IN_PROGRESS") // IN_PROGRESS, COMPLETED
+  startedAt    DateTime @default(now())
+  completedAt  DateTime?
+
+  @@unique([userId, missionId])
+}
+
+model UserMissionStep {
+  id             String      @id @default(uuid())
+  userId         String
+  user           User        @relation(fields: [userId], references: [id])
+  stepId         String
+  missionStep    MissionStep @relation(fields: [stepId], references: [id])
+  
+  completedAt    DateTime    @default(now())
+
+  @@unique([userId, stepId])
+}
+
+model Opportunity {
+  id              String   @id @default(uuid())
+  title           String
+  provider        String   
+  category        String   // SCHOLARSHIP, COURSE, INTERNSHIP, EVENT
+  description     String
+  fullDescription String?
+  
+  isRemote        Boolean  @default(false)
+  city            String?
+  state           String?
+  
+  targetInterests String[] 
+  targetEducation String[] 
+  requirements    String[] 
+  
+  deadline        DateTime?
+  
+  relatedCapitals OpportunityCapital[]
+  savedByUsers    UserSavedOpportunity[]
+}
+
+model OpportunityCapital {
+  id             String      @id @default(uuid())
+  opportunityId  String
+  opportunity    Opportunity @relation(fields: [opportunityId], references: [id])
+  capitalTypeId  String
+  capitalType    CapitalType @relation(fields: [capitalTypeId], references: [id])
+
+  @@unique([opportunityId, capitalTypeId])
+}
+
+model UserSavedOpportunity {
+  id             String      @id @default(uuid())
+  userId         String
+  user           User        @relation(fields: [userId], references: [id])
+  opportunityId  String
+  opportunity    Opportunity @relation(fields: [opportunityId], references: [id])
+  savedAt        DateTime    @default(now())
+
+  @@unique([userId, opportunityId])
+}
+
+model Resource {
+  id              String   @id @default(uuid())
+  title           String
+  type            String   // CULTURAL (Museum, Book) or EMOTIONAL (Therapy, Guide)
+  description     String
+  contentUrl      String?
+}
+
+model RoleModel {
+  id              String @id @default(uuid())
+  name            String
+  trajectory      String 
+  quote           String
+  story           String
+  locationLat     Float?
+  locationLng     Float?
+  avatarUrl       String?
+}
+
+model Notification {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+  
+  type           String   // DEADLINE_REMINDER, MISSION_UPDATE, NEW_OPPORTUNITY
+  title          String
+  message        String
+  isRead         Boolean  @default(false)
+  linkUrl        String?  
+  
+  createdAt      DateTime @default(now())
+}
