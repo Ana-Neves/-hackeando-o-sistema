@@ -1,0 +1,6 @@
+{
+  "name": "Hackeando o Sistema",
+  "description": "A social impact platform empowering Brazilian public school students to strategically navigate educational, cultural, and social opportunities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
