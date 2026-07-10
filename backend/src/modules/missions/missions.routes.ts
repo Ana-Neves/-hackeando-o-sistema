@@ -3,6 +3,7 @@ import { authenticate } from '../../middlewares/auth.middleware';
 import { requireAdmin } from '../../middlewares/admin.middleware';
 import {
   getMissions,
+  getUserMissions,
   getMissionById,
   startMission,
   completeStep,
@@ -22,6 +23,7 @@ adminRouter.use(requireAdmin);
 
 // Student gamification routes
 studentRouter.get('/', getMissions);
+studentRouter.get('/me', getUserMissions);
 studentRouter.get('/:id', getMissionById);
 studentRouter.post('/:id/start', startMission);
 studentRouter.post('/:id/steps/:stepId/complete', completeStep);

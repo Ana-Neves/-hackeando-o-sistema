@@ -12,7 +12,7 @@ export const getRoleModels = async (req: Request, res: Response): Promise<void> 
 
 export const getRoleModelById = async (req: Request, res: Response): Promise<void> => {
   try {
-    const roleModel = await roleModelsService.getRoleModelById(req.params.id);
+    const roleModel = await roleModelsService.getRoleModelById(req.params.id as string);
     if (!roleModel) {
       res.status(404).json({ error: 'Role Model not found' });
       return;
@@ -35,7 +35,7 @@ export const createRoleModel = async (req: Request, res: Response): Promise<void
 
 export const updateRoleModel = async (req: Request, res: Response): Promise<void> => {
   try {
-    const roleModel = await roleModelsService.updateRoleModel(req.params.id, req.body);
+    const roleModel = await roleModelsService.updateRoleModel(req.params.id as string, req.body);
     res.json({ data: roleModel });
   } catch (error) {
     res.status(400).json({ error: 'Failed to update role model' });
@@ -44,7 +44,7 @@ export const updateRoleModel = async (req: Request, res: Response): Promise<void
 
 export const deleteRoleModel = async (req: Request, res: Response): Promise<void> => {
   try {
-    await roleModelsService.deleteRoleModel(req.params.id);
+    await roleModelsService.deleteRoleModel(req.params.id as string);
     res.json({ message: 'Role Model deleted' });
   } catch (error) {
     res.status(400).json({ error: 'Failed to delete role model' });

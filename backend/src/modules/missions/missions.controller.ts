@@ -5,7 +5,7 @@ import { missionsService } from './missions.service';
 
 // --- STUDENT ENDPOINTS ---
 
-export const getMissions = async (req: Request, res: Response): Promise<void> => {
+export const getMissions = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const missions = await prisma.mission.findMany({
       include: {
@@ -20,9 +20,24 @@ export const getMissions = async (req: Request, res: Response): Promise<void> =>
   }
 };
 
+export const getUserMissions = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      res.status(401).json({ error: 'Unauthorized' });
+      return;
+    }
+    const data = await missionsService.getUserMissions(userId);
+    res.json({ data });
+  } catch (error) {
+    console.error('Error fetching user missions:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
 export const getMissionById = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = req.params.id as string;
     const mission = await prisma.mission.findUnique({
       where: { id },
       include: {
@@ -46,7 +61,7 @@ export const getMissionById = async (req: Request, res: Response): Promise<void>
 export const startMission = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
-    const { id: missionId } = req.params;
+    const missionId = req.params.id as string;
 
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
@@ -68,7 +83,8 @@ export const startMission = async (req: AuthRequest, res: Response): Promise<voi
 export const completeStep = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
-    const { id: missionId, stepId } = req.params;
+    const missionId = req.params.id as string;
+    const stepId = req.params.stepId as string;
 
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
@@ -90,7 +106,7 @@ export const completeStep = async (req: AuthRequest, res: Response): Promise<voi
 export const completeMission = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
-    const { id: missionId } = req.params;
+    const missionId = req.params.id as string;
 
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
@@ -160,7 +176,7 @@ export const createMission = async (req: Request, res: Response): Promise<void> 
 
 export const updateMission = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = req.params.id as string;
     const { title, description, difficulty } = req.body;
     // For simplicity, updating nested steps/rewards requires full deletion/recreation in a real app
     // Here we just update the root properties for demonstration
@@ -178,7 +194,7 @@ export const updateMission = async (req: Request, res: Response): Promise<void> 
 
 export const deleteMission = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = req.params.id as string;
     
     await prisma.$transaction([
       prisma.userMissionStep.deleteMany({ where: { missionStep: { missionId: id } } }),

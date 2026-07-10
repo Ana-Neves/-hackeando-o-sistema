@@ -1,71 +1,82 @@
-import { USER_DATA } from '../data/mockData';
+import React from 'react';
 import { Target, ArrowRight, CircleDollarSign, Lightbulb, Network, Award, Heart, ChevronRight, Bookmark, BookOpen } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { useAppContext } from '../context/AppContext';
 import { CapitalsList } from '../components/CapitalsList';
+import { useAuth } from '../context/AuthContext';
+import { useRecommendedOpportunities, useSavedOpportunities, useSaveOpportunity, useRemoveSavedOpportunity } from '../hooks/useOpportunities';
 
 const CAPITAL_ICONS = {
-  economico: { icon: CircleDollarSign, color: 'text-amber-500', bg: 'bg-amber-100' },
-  cultural: { icon: Lightbulb, color: 'text-blue-500', bg: 'bg-blue-100' },
-  social: { icon: Network, color: 'text-emerald-500', bg: 'bg-emerald-100' },
-  simbolico: { icon: Award, color: 'text-purple-500', bg: 'bg-purple-100' },
-  emocional: { icon: Heart, color: 'text-rose-500', bg: 'bg-rose-100' },
-
+  ECONOMIC: { icon: CircleDollarSign, color: 'text-amber-500', bg: 'bg-amber-100', label: 'Econômico' },
+  CULTURAL: { icon: Lightbulb, color: 'text-blue-500', bg: 'bg-blue-100', label: 'Cultural' },
+  SOCIAL: { icon: Network, color: 'text-emerald-500', bg: 'bg-emerald-100', label: 'Social' },
+  SYMBOLIC: { icon: Award, color: 'text-purple-500', bg: 'bg-purple-100', label: 'Simbólico' },
+  EMOTIONAL: { icon: Heart, color: 'text-rose-500', bg: 'bg-rose-100', label: 'Emocional' },
 };
 
 export function Dashboard() {
-  const { userProfile, toggleSavedOpportunity, savedOpportunities, globalOpportunities } = useAppContext();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  
+  const { data: recommendedData } = useRecommendedOpportunities();
+  const { data: savedOpportunitiesData } = useSavedOpportunities();
+  const saveMutation = useSaveOpportunity();
+  const removeMutation = useRemoveSavedOpportunity();
 
-  const primaryGoal = userProfile.goals[0] || 'atingir seus objetivos';
+  const savedOpportunityIds = savedOpportunitiesData?.map(o => o.id) || [];
+
+  const handleToggleSave = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    if (savedOpportunityIds.includes(id)) {
+      removeMutation.mutate(id);
+    } else {
+      saveMutation.mutate(id);
+    }
+  };
+
+  const primaryGoal = user?.profile?.goals?.[0] || 'atingir seus objetivos';
   let greetingMessage = `Sua jornada para ${primaryGoal.toLowerCase()} começa aqui.`;
   
-  if (userProfile.goals.includes('Conseguir o primeiro emprego') || userProfile.goals.includes('Transição de carreira')) {
+  if (user?.profile?.goals?.includes('Conseguir o primeiro emprego') || user?.profile?.goals?.includes('Transição de carreira')) {
     greetingMessage = 'Vamos encontrar oportunidades para o seu próximo passo profissional.';
-  } else if (userProfile.education === 'Ensino Médio') {
+  } else if (user?.profile?.educationLevel === 'Ensino Médio') {
     greetingMessage = 'Sua jornada rumo à universidade começa aqui.';
-  } else if (userProfile.education === 'Faculdade') {
+  } else if (user?.profile?.educationLevel === 'Faculdade') {
     greetingMessage = 'Sua jornada para crescer na carreira começa aqui.';
   }
-  const activeMission = userProfile.activeMissions[0];
+
+  const activeMission = null; // Backend endpoint not yet available
+
+  const recommendedOpportunities = recommendedData || [];
 
   return (
-    <div className="max-w-5xl mx-auto p-6 md:p-8 space-y-8">
+    <div className="max-w-5xl mx-auto p-6 md:p-8 space-y-8 pb-24">
       {/* Greeting */}
       <header>
-        <h1 className="text-3xl font-bold tracking-tight text-stone-900">Olá, {userProfile.name}! 👋</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-stone-900">Olá, {user?.name || 'Estudante'}! 👋</h1>
         <p className="text-stone-500 mt-1">{greetingMessage}</p>
       </header>
 
       {/* Hero Mission */}
-      {activeMission && (
+      {activeMission ? (
         <motion.section 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="bg-gradient-to-br from-amber-50 to-red-50 rounded-3xl p-6 md:p-8 border border-red-100 relative overflow-hidden"
         >
-          <div className="absolute top-0 right-0 p-8 opacity-10">
-            <Target className="w-48 h-48 text-red-500" />
-          </div>
-          <div className="relative z-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-bold mb-4 tracking-wide uppercase">
-              Sua Próxima Missão
-            </div>
-            <h2 className="text-2xl font-bold text-stone-900 max-w-md leading-tight mb-2">
-              {activeMission.title}
-            </h2>
-            <p className="text-stone-600 mb-6 max-w-md">
-              Criamos esta missão personalizada com base nos seus interesses e objetivos.
-            </p>
-            <button 
-              onClick={() => navigate(activeMission.id === 101 && userProfile.goals.includes('Entrar na universidade') ? '/app/burocracia/sisu' : '/app/radar')} 
-              className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-xl font-bold transition-colors shadow-sm inline-flex items-center gap-2"
-            >
-              Iniciar Missão
-              <ArrowRight className="w-5 h-5" />
-            </button>
-          </div>
+          {/* Mission UI could go here when ready */}
+        </motion.section>
+      ) : (
+        <motion.section 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-stone-50 rounded-3xl p-6 md:p-8 border border-stone-200 relative overflow-hidden flex flex-col items-center justify-center text-center"
+        >
+          <Target className="w-12 h-12 text-stone-300 mb-4" />
+          <h2 className="text-xl font-bold text-stone-900 mb-2">Sistema de Missões em Breve</h2>
+          <p className="text-stone-500 max-w-md">
+            Estamos preparando missões personalizadas baseadas no seu perfil para te guiar na sua jornada.
+          </p>
         </motion.section>
       )}
 
@@ -81,44 +92,55 @@ export function Dashboard() {
                 Ver Radar <ChevronRight className="w-4 h-4" />
               </Link>
             </div>
-            <div className="space-y-4">
-              {globalOpportunities.slice(0, 2).map((opp) => (
-                <div 
-                  key={opp.id} 
-                  onClick={() => navigate(`/app/radar/${opp.id}`)}
-                  className="bg-white border border-stone-200 rounded-2xl p-5 hover:shadow-md transition-shadow group cursor-pointer"
-                >
-                  <div className="flex justify-between items-start mb-2">
-                    <div>
-                      <span className="text-xs font-bold text-stone-500 uppercase tracking-wider">{opp.type}</span>
-                      <h4 className="font-bold text-stone-900 text-lg group-hover:text-amber-600 transition-colors">{opp.title}</h4>
-                      <p className="text-sm text-stone-600">{opp.organization}</p>
-                      {opp.capitals && (
-                        <div className="mt-2">
-                          <p className="text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-1">Este conteúdo desenvolve:</p>
-                          <CapitalsList capitals={opp.capitals} showName={false} />
-                        </div>
-                      )}
-                    </div>
-                    <div className="bg-amber-100 text-amber-800 px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1">
-                      {opp.match}% Match
-                    </div>
-                  </div>
-                  <div className="mt-4 flex items-center justify-between">
-                    <span className="text-sm text-stone-500 font-medium">Prazo: {opp.deadline}</span>
-                    <button 
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleSavedOpportunity(opp.id);
-                      }}
-                      className={`transition-colors p-2 rounded-lg ${savedOpportunities.includes(opp.id) ? 'text-amber-600 bg-amber-50' : 'text-stone-400 hover:text-amber-500 hover:bg-stone-50'}`}
+            
+            {recommendedOpportunities.length > 0 ? (
+              <div className="space-y-4">
+                {recommendedOpportunities.slice(0, 2).map((rec) => {
+                  const opp = rec.opportunity;
+                  const isSaved = savedOpportunityIds.includes(opp.id);
+                  const isMutating = saveMutation.isPending || removeMutation.isPending;
+
+                  return (
+                    <div 
+                      key={opp.id} 
+                      onClick={() => navigate(`/app/radar/${opp.id}`)}
+                      className="bg-white border border-stone-200 rounded-2xl p-5 hover:shadow-md transition-shadow group cursor-pointer"
                     >
-                      <Bookmark className={`w-5 h-5 ${savedOpportunities.includes(opp.id) ? 'fill-current' : ''}`} />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
+                      <div className="flex justify-between items-start mb-2">
+                        <div>
+                          <span className="text-xs font-bold text-stone-500 uppercase tracking-wider">{opp.category}</span>
+                          <h4 className="font-bold text-stone-900 text-lg group-hover:text-amber-600 transition-colors">{opp.title}</h4>
+                          <p className="text-sm text-stone-600">{opp.provider}</p>
+                          {opp.relatedCapitals && opp.relatedCapitals.length > 0 && (
+                            <div className="mt-2">
+                              <p className="text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-1">Este conteúdo desenvolve:</p>
+                              <CapitalsList capitals={opp.relatedCapitals} showName={false} />
+                            </div>
+                          )}
+                        </div>
+                        <div className="bg-amber-100 text-amber-800 px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1">
+                          {rec.compatibilityScore}% Match
+                        </div>
+                      </div>
+                      <div className="mt-4 flex items-center justify-between">
+                        <span className="text-sm text-stone-500 font-medium">Prazo: {opp.deadline ? new Date(opp.deadline).toLocaleDateString('pt-BR') : 'Sem prazo'}</span>
+                        <button 
+                          onClick={(e) => handleToggleSave(e, opp.id)}
+                          disabled={isMutating}
+                          className={`transition-colors p-2 rounded-lg ${isSaved ? 'text-amber-600 bg-amber-50' : 'text-stone-400 hover:text-amber-500 hover:bg-stone-50'} ${isMutating ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        >
+                          <Bookmark className={`w-5 h-5 ${isSaved ? 'fill-current' : ''}`} />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+               <div className="bg-white border border-stone-200 rounded-2xl p-8 text-center text-stone-500">
+                Nenhuma oportunidade recomendada no momento.
+               </div>
+            )}
           </section>
         </div>
 
@@ -126,35 +148,45 @@ export function Dashboard() {
           {/* Four Capitals */}
           <section className="bg-stone-50 rounded-3xl p-6 border border-stone-200">
             <h3 className="font-bold text-stone-900 mb-4">Seus Capitais</h3>
-            <div className="space-y-5">
-              {(Object.entries(userProfile.capitals) as [keyof typeof CAPITAL_ICONS, number][]).map(([key, value]) => {
-                const config = CAPITAL_ICONS[key];
-                const Icon = config.icon;
-                return (
-                  <div key={key}>
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className={`p-2 rounded-xl ${config.bg} ${config.color}`}>
-                        <Icon className="w-5 h-5" />
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex justify-between items-center mb-1">
-                          <span className="text-sm font-bold capitalize text-stone-700">{key}</span>
-                          <span className="text-xs font-bold text-stone-500">{value}/100</span>
+            
+            {user?.capitals && user.capitals.length > 0 ? (
+              <div className="space-y-5">
+                {user.capitals.map((userCapital) => {
+                  const key = userCapital.capitalType.name as keyof typeof CAPITAL_ICONS;
+                  const config = CAPITAL_ICONS[key] || CAPITAL_ICONS.ECONOMIC;
+                  const Icon = config.icon;
+                  const value = userCapital.currentPoints;
+
+                  return (
+                    <div key={userCapital.id}>
+                      <div className="flex items-center gap-3 mb-2">
+                        <div className={`p-2 rounded-xl ${config.bg} ${config.color}`}>
+                          <Icon className="w-5 h-5" />
                         </div>
-                        <div className="h-2 bg-stone-200 rounded-full overflow-hidden">
-                          <motion.div 
-                            initial={{ width: 0 }}
-                            animate={{ width: `${value}%` }}
-                            transition={{ duration: 1, ease: "easeOut" }}
-                            className={`h-full rounded-full ${config.bg.replace('100', '500')}`} 
-                          />
+                        <div className="flex-1">
+                          <div className="flex justify-between items-center mb-1">
+                            <span className="text-sm font-bold capitalize text-stone-700">{config.label}</span>
+                            <span className="text-xs font-bold text-stone-500">{value}/100</span>
+                          </div>
+                          <div className="h-2 bg-stone-200 rounded-full overflow-hidden">
+                            <motion.div 
+                              initial={{ width: 0 }}
+                              animate={{ width: `${Math.min(value, 100)}%` }}
+                              transition={{ duration: 1, ease: "easeOut" }}
+                              className={`h-full rounded-full ${config.bg.replace('100', '500')}`} 
+                            />
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="text-center py-6 text-stone-500">
+                <p className="text-sm">Seu progresso nos capitais será calculado conforme você completa missões e interage com o sistema.</p>
+              </div>
+            )}
           </section>
 
           {/* Quick Access */}

@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Shield, ChevronRight, Check } from 'lucide-react';
-import { useAppContext } from '../context/AppContext';
+import { useAuth } from '../context/AuthContext';
+import { useOnboarding } from '../hooks/useOnboarding';
 import { Logo } from '../components/Logo';
 
 const BRAZILIAN_STATES = [
@@ -12,25 +13,26 @@ const BRAZILIAN_STATES = [
 
 export function Onboarding() {
   const navigate = useNavigate();
-  const { userProfile, updateProfile, completeOnboarding } = useAppContext();
+  const { user, setUser } = useAuth();
+  const { mutateAsync: submitOnboarding, isPending } = useOnboarding();
   const [step, setStep] = useState(1);
   const totalSteps = 8;
 
   // Form State
-  const [age, setAge] = useState(userProfile.age?.toString() || '');
-  const [city, setCity] = useState(userProfile.city || '');
-  const [state, setState] = useState(userProfile.state || '');
+  const [age, setAge] = useState('');
+  const [city, setCity] = useState('');
+  const [state, setState] = useState('');
   
-  const [education, setEducation] = useState(userProfile.education || '');
+  const [education, setEducation] = useState('');
   
-  const [currentMoment, setCurrentMoment] = useState(userProfile.currentMoment || '');
-  const [timeCommitment, setTimeCommitment] = useState(userProfile.timeCommitment || '');
-  const [learningPreference, setLearningPreference] = useState<string[]>(userProfile.learningPreference || []);
-  const [pastExperience, setPastExperience] = useState(userProfile.pastExperience || '');
+  const [currentMoment, setCurrentMoment] = useState('');
+  const [timeCommitment, setTimeCommitment] = useState('');
+  const [learningPreference, setLearningPreference] = useState<string[]>([]);
+  const [pastExperience, setPastExperience] = useState('');
   
-  const [interests, setInterests] = useState<string[]>(userProfile.interests || []);
-  const [goals, setGoals] = useState<string[]>(userProfile.goals || []);
-  const [supportAreas, setSupportAreas] = useState<string[]>(userProfile.supportAreas || []);
+  const [interests, setInterests] = useState<string[]>([]);
+  const [goals, setGoals] = useState<string[]>([]);
+  const [supportAreas, setSupportAreas] = useState<string[]>([]);
   
   const [eduType, setEduType] = useState('Pública');
   const [internet, setInternet] = useState('Sim');
@@ -44,42 +46,27 @@ export function Onboarding() {
     }
   };
 
-  const finishOnboarding = () => {
-    updateProfile({
-      age: Number(age),
-      city,
-      state,
-      education,
-      currentMoment,
-      timeCommitment,
-      learningPreference,
-      pastExperience,
-      interests,
-      goals,
-      supportAreas,
-      challenges: [], // Reset as we replaced it with supportAreas
-      socioeconomic: {
-        educationType: eduType,
-        internetAccess: internet,
-        income,
-      },
-      // Generate initial mission based on first goal/interest/support
-      activeMissions: [
-        {
-          id: 101,
-          title: goals.includes('Entrar na Universidade') || goals.includes('Entrar na universidade')
-            ? 'Descubra como o SISU funciona na prática' 
-            : supportAreas.includes('Saúde emocional')
-              ? 'Descubra recursos para fortalecer seu equilíbrio emocional'
-              : currentMoment === 'Estou procurando meu primeiro emprego'
-                ? 'Explore oportunidades de estágio e primeiro emprego'
-                : 'Explore o Radar de Oportunidades',
-          progress: 0
-        }
-      ]
-    });
-    completeOnboarding();
-    navigate('/app');
+  const finishOnboarding = async () => {
+    try {
+      console.log('[Onboarding] Conteúdo do localStorage antes do submit:', {
+        token: localStorage.getItem('@hackeando_token') ? 'PRESENT' : 'MISSING',
+      });
+      const response = await submitOnboarding({
+        age: Number(age) || 16,
+        city,
+        state,
+        educationLevel: education || 'Ensino Médio',
+        schoolType: eduType,
+        interests: learningPreference, // Mapped locally
+        goals,
+        challenges: supportAreas, // Mapped locally
+      });
+      setUser(prev => prev ? { ...prev, profile: response.profile } : null);
+      navigate('/app');
+    } catch (err) {
+      // Error handled by react query
+      console.error(err);
+    }
   };
 
   const toggleSelection = (list: string[], setList: (l: string[]) => void, item: string) => {
@@ -306,9 +293,10 @@ export function Onboarding() {
         
         <button 
           onClick={nextStep}
-          className="bg-stone-900 text-white px-8 py-3 rounded-xl font-bold hover:bg-stone-800 transition-colors flex items-center gap-2 shadow-sm"
+          disabled={isPending}
+          className="bg-stone-900 text-white px-8 py-3 rounded-xl font-bold hover:bg-stone-800 transition-colors flex items-center gap-2 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {step === totalSteps ? 'Finalizar' : 'Continuar'}
+          {isPending ? 'Salvando...' : step === totalSteps ? 'Finalizar' : 'Continuar'}
           {step !== totalSteps && <ChevronRight className="w-5 h-5" />}
         </button>
       </footer>

@@ -6,6 +6,60 @@ export class MissionsService {
     return Math.floor(points / 100) + 1;
   }
 
+  public async getUserMissions(userId: string) {
+    const userMissions = await prisma.userMission.findMany({
+      where: { userId },
+      include: {
+        mission: {
+          include: {
+            steps: { orderBy: { order: 'asc' } },
+            rewards: { include: { capitalType: true } },
+          },
+        },
+      },
+      orderBy: { startedAt: 'desc' },
+    });
+
+    const completedSteps = await prisma.userMissionStep.findMany({
+      where: { userId },
+    });
+
+    const completedStepIds = new Set(completedSteps.map((s) => s.stepId));
+
+    return userMissions.map((um) => {
+      const steps = um.mission.steps.map((step) => ({
+        ...step,
+        isCompleted: completedStepIds.has(step.id),
+      }));
+
+      const totalSteps = steps.length;
+      const completedCount = steps.filter((s) => s.isCompleted).length;
+      const progressPercentage = totalSteps === 0 ? 0 : Math.round((completedCount / totalSteps) * 100);
+
+      return {
+        id: um.id,
+        userId: um.userId,
+        missionId: um.missionId,
+        status: um.status,
+        startedAt: um.startedAt,
+        completedAt: um.completedAt,
+        mission: {
+          id: um.mission.id,
+          title: um.mission.title,
+          description: um.mission.description,
+          difficulty: um.mission.difficulty,
+          rewards: um.mission.rewards,
+          steps,
+        },
+        progress: {
+          completedSteps: completedCount,
+          totalSteps,
+          percentage: progressPercentage,
+        },
+      };
+    });
+  }
+
   public async startMission(userId: string, missionId: string) {
     const mission = await prisma.mission.findUnique({ where: { id: missionId } });
     if (!mission) throw new Error('Mission not found');

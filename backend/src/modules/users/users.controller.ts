@@ -47,7 +47,7 @@ export const getProfile = async (req: AuthRequest, res: Response): Promise<void>
         role: user.role,
         avatarUrl: user.avatarUrl,
         location: user.location,
-        createdAt: user.createdAt,
+        createdAt: (user as any).createdAt,
       },
       profile: user.profile || null,
       capitals: formattedCapitals,

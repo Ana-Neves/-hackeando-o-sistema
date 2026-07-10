@@ -133,7 +133,7 @@ export const getOpportunities = async (req: Request, res: Response): Promise<voi
 
 export const getOpportunityById = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = req.params.id as string;
 
     const opportunity = await prisma.opportunity.findUnique({
       where: { id },
@@ -153,7 +153,7 @@ export const getOpportunityById = async (req: Request, res: Response): Promise<v
 
     const formattedOpportunity = {
       ...opportunity,
-      relatedCapitals: opportunity.relatedCapitals.map((rc) => rc.capitalType.name),
+      relatedCapitals: (opportunity as any).relatedCapitals.map((rc: any) => rc.capitalType.name),
     };
 
     res.json({ data: formattedOpportunity });
@@ -194,7 +194,7 @@ export const createOpportunity = async (req: Request, res: Response): Promise<vo
 
     const formattedOpportunity = {
       ...opportunity,
-      relatedCapitals: opportunity.relatedCapitals.map((rc) => rc.capitalType.name),
+      relatedCapitals: (opportunity as any).relatedCapitals.map((rc: any) => rc.capitalType.name),
     };
 
     res.status(201).json({
@@ -209,7 +209,7 @@ export const createOpportunity = async (req: Request, res: Response): Promise<vo
 
 export const updateOpportunity = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = req.params.id as string;
     const { capitals, ...updateData } = req.body;
 
     const existing = await prisma.opportunity.findUnique({ where: { id } });
@@ -250,7 +250,7 @@ export const updateOpportunity = async (req: Request, res: Response): Promise<vo
 
     const formattedOpportunity = {
       ...opportunity,
-      relatedCapitals: opportunity.relatedCapitals.map((rc) => rc.capitalType.name),
+      relatedCapitals: (opportunity as any).relatedCapitals.map((rc: any) => rc.capitalType.name),
     };
 
     res.json({
@@ -265,7 +265,7 @@ export const updateOpportunity = async (req: Request, res: Response): Promise<vo
 
 export const deleteOpportunity = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = req.params.id as string;
 
     const existing = await prisma.opportunity.findUnique({ where: { id } });
     if (!existing) {
@@ -284,5 +284,125 @@ export const deleteOpportunity = async (req: Request, res: Response): Promise<vo
   } catch (error) {
     console.error('Error deleting opportunity:', error);
     res.status(500).json({ error: 'Internal server error deleting opportunity.' });
+  }
+};
+
+export const saveOpportunity = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const userId = req.user?.id;
+    const opportunityId = req.params.id as string;
+
+    if (!userId) {
+      res.status(401).json({ error: 'Unauthorized.' });
+      return;
+    }
+
+    const opportunity = await prisma.opportunity.findUnique({ where: { id: opportunityId } });
+    if (!opportunity) {
+      res.status(404).json({ error: 'Opportunity not found.' });
+      return;
+    }
+
+    // Check if already saved
+    const existing = await prisma.userSavedOpportunity.findUnique({
+      where: {
+        userId_opportunityId: {
+          userId,
+          opportunityId,
+        },
+      },
+    });
+
+    if (existing) {
+      res.status(400).json({ error: 'Opportunity already saved.' });
+      return;
+    }
+
+    await prisma.userSavedOpportunity.create({
+      data: {
+        userId,
+        opportunityId,
+      },
+    });
+
+    res.status(201).json({ message: 'Opportunity saved successfully' });
+  } catch (error) {
+    console.error('Error saving opportunity:', error);
+    res.status(500).json({ error: 'Internal server error saving opportunity.' });
+  }
+};
+
+export const removeSavedOpportunity = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const userId = req.user?.id;
+    const opportunityId = req.params.id as string;
+
+    if (!userId) {
+      res.status(401).json({ error: 'Unauthorized.' });
+      return;
+    }
+
+    const existing = await prisma.userSavedOpportunity.findUnique({
+      where: {
+        userId_opportunityId: {
+          userId,
+          opportunityId,
+        },
+      },
+    });
+
+    if (!existing) {
+      res.status(404).json({ error: 'Saved opportunity not found.' });
+      return;
+    }
+
+    await prisma.userSavedOpportunity.delete({
+      where: {
+        userId_opportunityId: {
+          userId,
+          opportunityId,
+        },
+      },
+    });
+
+    res.json({ message: 'Saved opportunity removed successfully' });
+  } catch (error) {
+    console.error('Error removing saved opportunity:', error);
+    res.status(500).json({ error: 'Internal server error removing saved opportunity.' });
+  }
+};
+
+export const getSavedOpportunities = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      res.status(401).json({ error: 'Unauthorized.' });
+      return;
+    }
+
+    const saved = await prisma.userSavedOpportunity.findMany({
+      where: { userId },
+      include: {
+        opportunity: {
+          include: {
+            relatedCapitals: {
+              include: { capitalType: true },
+            },
+          },
+        },
+      },
+      orderBy: { savedAt: 'desc' },
+    });
+
+    const formattedOpportunities = saved.map((s) => ({
+      ...s.opportunity,
+      relatedCapitals: (s.opportunity as any).relatedCapitals.map((rc: any) => rc.capitalType.name),
+    }));
+
+    res.json({ data: formattedOpportunities });
+  } catch (error) {
+    console.error('Error fetching saved opportunities:', error);
+    res.status(500).json({ error: 'Internal server error fetching saved opportunities.' });
   }
 };

@@ -1,14 +1,18 @@
 import { useState } from 'react';
-import { USER_DATA, DECODER_GUIDES } from '../data/mockData';
 import { Settings, LogOut, ChevronRight, Bookmark, CircleDollarSign, Lightbulb, Network, Award, Heart as HeartIcon, CheckCircle2, Target } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
+import { useAuth } from '../context/AuthContext';
+import { useProfile } from '../hooks/useProfile';
 
 export function StudentProfile() {
   const navigate = useNavigate();
+  const { logout } = useAuth();
+  const { data: user, isLoading, isError } = useProfile();
+  
   const { 
-    userProfile, 
+    userProfile: mockProfile, 
     savedOpportunities, 
     savedCulture, 
     savedEmotional,
@@ -18,6 +22,16 @@ export function StudentProfile() {
   } = useAppContext();
   
   const [activeTab, setActiveTab] = useState('saved');
+
+  if (isLoading) {
+    return <div className="min-h-[50vh] flex items-center justify-center"><div className="w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full animate-spin"></div></div>;
+  }
+
+  if (isError || !user) {
+    return <div className="p-8 text-center text-red-500">Erro ao carregar o perfil.</div>;
+  }
+
+  const profile = user.profile || mockProfile;
 
   const savedOpps = globalOpportunities.filter(opp => savedOpportunities.includes(opp.id));
   const savedCultures = globalCulture.filter(event => savedCulture.includes(event.id));
@@ -30,15 +44,15 @@ export function StudentProfile() {
         <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]" />
         
         <div className="w-24 h-24 rounded-full bg-emerald-500 flex items-center justify-center text-3xl font-bold text-white shrink-0 relative z-10 border-4 border-stone-800">
-          {userProfile.name.charAt(0)}
+          {user.name?.charAt(0) || 'A'}
         </div>
         
         <div className="flex-1 text-center md:text-left relative z-10">
-          <h1 className="text-3xl font-bold text-white mb-2">{userProfile.name}</h1>
-          <p className="text-stone-400 mb-4">{userProfile.city}, {userProfile.state} • {userProfile.education}</p>
+          <h1 className="text-3xl font-bold text-white mb-2">{user.name}</h1>
+          <p className="text-stone-400 mb-4">{profile.city}, {profile.state} • {profile.educationLevel || profile.education}</p>
           
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-            {userProfile.goals.map(goal => (
+            {(profile.goals || []).map(goal => (
               <span key={goal} className="bg-stone-800 text-stone-300 px-3 py-1 rounded-full text-xs font-medium">
                 {goal}
               </span>
@@ -131,7 +145,7 @@ export function StudentProfile() {
 
       {activeTab === 'missions' && (
         <div className="space-y-6">
-          {userProfile.activeMissions.map((mission, i) => (
+          {mockProfile.activeMissions.map((mission: any, i: number) => (
              <div key={i} className="bg-stone-50 border border-stone-200 rounded-2xl p-6">
                <div className="flex items-start gap-4 mb-4">
                  <div className="bg-red-100 p-3 rounded-xl">
@@ -157,6 +171,7 @@ export function StudentProfile() {
       <div className="pt-8 flex justify-center">
         <button 
           onClick={() => {
+            logout();
             navigate('/');
           }}
           className="text-stone-400 hover:text-stone-900 font-medium flex items-center gap-2 transition-colors"

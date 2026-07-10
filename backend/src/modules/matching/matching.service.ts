@@ -71,7 +71,7 @@ export class MatchingService {
     // 4. Capitals Match (20 points max)
     // Check if the opportunity develops a capital the user is currently working on or needs
     if (opportunity.relatedCapitals && opportunity.relatedCapitals.length > 0 && user.capitals) {
-      const opportunityCapitalNames = opportunity.relatedCapitals.map((rc: any) => rc.capitalType.name);
+      const opportunityCapitalNames = (opportunity as any).relatedCapitals.map((rc: any) => rc.capitalType.name);
       
       if (opportunityCapitalNames.length > 0) {
         score += this.weights.capitals;
@@ -92,7 +92,7 @@ export class MatchingService {
     // Format opportunity related capitals for the response
     const formattedOpportunity = {
       ...opportunity,
-      relatedCapitals: opportunity.relatedCapitals ? opportunity.relatedCapitals.map((rc: any) => rc.capitalType.name) : [],
+      relatedCapitals: opportunity.relatedCapitals ? (opportunity as any).relatedCapitals.map((rc: any) => rc.capitalType.name) : [],
     };
 
     return {

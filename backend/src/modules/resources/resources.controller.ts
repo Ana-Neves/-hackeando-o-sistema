@@ -13,7 +13,7 @@ export const getResources = async (req: Request, res: Response): Promise<void> =
 
 export const getResourceById = async (req: Request, res: Response): Promise<void> => {
   try {
-    const resource = await resourcesService.getResourceById(req.params.id);
+    const resource = await resourcesService.getResourceById(req.params.id as string);
     if (!resource) {
       res.status(404).json({ error: 'Resource not found' });
       return;
@@ -36,7 +36,7 @@ export const createResource = async (req: Request, res: Response): Promise<void>
 
 export const updateResource = async (req: Request, res: Response): Promise<void> => {
   try {
-    const resource = await resourcesService.updateResource(req.params.id, req.body);
+    const resource = await resourcesService.updateResource(req.params.id as string, req.body);
     res.json({ data: resource });
   } catch (error) {
     res.status(400).json({ error: 'Failed to update resource' });
@@ -45,7 +45,7 @@ export const updateResource = async (req: Request, res: Response): Promise<void>
 
 export const deleteResource = async (req: Request, res: Response): Promise<void> => {
   try {
-    await resourcesService.deleteResource(req.params.id);
+    await resourcesService.deleteResource(req.params.id as string);
     res.json({ message: 'Resource deleted' });
   } catch (error) {
     res.status(400).json({ error: 'Failed to delete resource' });
@@ -56,7 +56,7 @@ export const deleteResource = async (req: Request, res: Response): Promise<void>
 export const saveResource = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     if (!req.user) { res.status(401).json({ error: 'Unauthorized' }); return; }
-    await resourcesService.saveResource(req.user.id, req.params.id);
+    await resourcesService.saveResource(req.user.id, req.params.id as string);
     res.json({ message: 'Resource saved' });
   } catch (error: any) {
     res.status(400).json({ error: error.message });
@@ -66,7 +66,7 @@ export const saveResource = async (req: AuthRequest, res: Response): Promise<voi
 export const removeSavedResource = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     if (!req.user) { res.status(401).json({ error: 'Unauthorized' }); return; }
-    await resourcesService.removeSavedResource(req.user.id, req.params.id);
+    await resourcesService.removeSavedResource(req.user.id, req.params.id as string);
     res.json({ message: 'Resource removed' });
   } catch (error) {
     res.status(400).json({ error: 'Failed to remove saved resource' });

@@ -80,6 +80,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
         email: user.email,
         role: user.role,
         avatarUrl: user.avatarUrl,
+        profile: null,
       },
     });
   } catch (error) {
@@ -97,7 +98,10 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await prisma.user.findUnique({ 
+      where: { email },
+      include: { profile: true }
+    });
     if (!user) {
       res.status(401).json({ error: 'Invalid credentials.' });
       return;
@@ -120,6 +124,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
         email: user.email,
         role: user.role,
         avatarUrl: user.avatarUrl,
+        profile: user.profile,
       },
     });
   } catch (error) {
@@ -146,6 +151,7 @@ export const getMe = async (req: AuthRequest, res: Response): Promise<void> => {
         avatarUrl: true,
         location: true,
         createdAt: true,
+        profile: true,
       },
     });
 

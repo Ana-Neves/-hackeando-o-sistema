@@ -19,6 +19,7 @@ import { Onboarding } from './pages/Onboarding';
 import { Dashboard } from './pages/Dashboard';
 import { OpportunityRadar } from './pages/OpportunityRadar';
 import { OpportunityDetail } from './pages/OpportunityDetail';
+import { SavedOpportunities } from './pages/SavedOpportunities';
 import { MapOfRoleModels } from './pages/MapOfRoleModels';
 import { RoleModelDetail } from './pages/RoleModelDetail';
 import { BureaucracyDecoder } from './pages/BureaucracyDecoder';
@@ -44,21 +45,41 @@ import { AdminSettings } from './pages/admin/AdminSettings';
 
 import { AppProvider, useAppContext } from './context/AppContext';
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { AuthProvider, useAuth } from './context/AuthContext';
+
+// Setup React Query Client with centralized configurations
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000, // 5 minutes
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
 // Protected Route Component
 function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { isAuthenticated, isOnboarded } = useAppContext();
+  const { isAuthenticated, isLoading, user } = useAuth();
+  
+  if (isLoading) {
+    return <div className="min-h-screen flex items-center justify-center bg-gray-50"><div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div></div>;
+  }
   
   if (!isAuthenticated) return <Navigate to="/login" replace />;
-  if (!isOnboarded) return <Navigate to="/onboarding" replace />;
+  if (!user?.profile) return <Navigate to="/onboarding" replace />;
   
   return <>{children}</>;
 }
 
 export default function App() {
   return (
-    <AppProvider>
-      <BrowserRouter>
-        <Routes>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <AppProvider>
+          <BrowserRouter>
+            <Routes>
           {/* Public Routes */}
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<Login />} />
@@ -78,6 +99,7 @@ export default function App() {
             <Route index element={<Dashboard />} />
             <Route path="radar" element={<OpportunityRadar />} />
             <Route path="radar/:id" element={<OpportunityDetail />} />
+            <Route path="saved" element={<SavedOpportunities />} />
             <Route path="mapa" element={<MapOfRoleModels />} />
             <Route path="mapa/:id" element={<RoleModelDetail />} />
             <Route path="descomplicador" element={<BureaucracyDecoder />} />
@@ -102,10 +124,11 @@ export default function App() {
              <Route path="missoes" element={<AdminMissions />} />
              <Route path="usuarios" element={<AdminUsers />} />
              <Route path="capitais" element={<AdminCapitals />} />
-             <Route path="configuracoes" element={<AdminSettings />} />
           </Route>
-        </Routes>
-      </BrowserRouter>
-    </AppProvider>
+            </Routes>
+          </BrowserRouter>
+        </AppProvider>
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }
