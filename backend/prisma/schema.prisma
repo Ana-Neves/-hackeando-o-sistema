@@ -24,6 +24,8 @@ model User {
   missionSteps   UserMissionStep[]
   savedOpps      UserSavedOpportunity[]
   notifications  Notification[]
+  savedResources UserSavedResource[]
+  completedGuides UserCompletedGuide[]
   
   createdAt      DateTime @default(now())
 }
@@ -187,6 +189,18 @@ model Resource {
   type            String   // CULTURAL (Museum, Book) or EMOTIONAL (Therapy, Guide)
   description     String
   contentUrl      String?
+  
+  savedByUsers    UserSavedResource[]
+}
+
+model Guide {
+  id              String   @id @default(uuid())
+  title           String
+  category        String   // ENEM, SISU, PROUNI, FIES
+  description     String
+  content         String   // Markdown or rich text
+  
+  completedBy     UserCompletedGuide[]
 }
 
 model RoleModel {
@@ -212,4 +226,26 @@ model Notification {
   linkUrl        String?  
   
   createdAt      DateTime @default(now())
+}
+
+model UserSavedResource {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  resourceId   String
+  resource     Resource @relation(fields: [resourceId], references: [id])
+  savedAt      DateTime @default(now())
+
+  @@unique([userId, resourceId])
+}
+
+model UserCompletedGuide {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  guideId      String
+  guide        Guide    @relation(fields: [guideId], references: [id])
+  completedAt  DateTime @default(now())
+
+  @@unique([userId, guideId])
 }
