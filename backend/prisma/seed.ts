@@ -185,6 +185,165 @@ async function main() {
   }
 
   console.log(`Seeded ${opportunitiesData.length} opportunities successfully.`);
+
+  // --- ROLE MODELS ---
+  console.log('Seeding Role Models...');
+  const roleModels = [
+    {
+      name: 'Renê Silva',
+      trajectory: 'Fundador do Voz das Comunidades',
+      quote: 'A comunicação é a nossa maior arma para transformar a realidade das favelas.',
+      story: 'Renê criou o jornal Voz das Comunidades aos 11 anos, no Morro do Adeus (Complexo do Alemão). Hoje é uma das principais vozes do jornalismo comunitário no Brasil.',
+      background: 'Morador do Complexo do Alemão, estudante de escola pública.',
+      challenges: 'Falta de recursos iniciais e preconceito com moradores de favela.',
+      category: 'Comunicação',
+      featured: true,
+      capitals: ['SOCIAL', 'SYMBOLIC']
+    },
+    {
+      name: 'Nina da Hora',
+      trajectory: 'Cientista da Computação e Pesquisadora',
+      quote: 'A tecnologia só será para todos quando for construída por todos.',
+      story: 'Criadora do Ogunhê, um projeto para divulgar cientistas negros. Nina é uma pesquisadora focada em ética na IA e justiça algorítmica.',
+      background: 'Duque de Caxias, Baixada Fluminense.',
+      challenges: 'Falta de referências negras na tecnologia e acesso a equipamentos no início da carreira.',
+      category: 'Tecnologia',
+      featured: true,
+      capitals: ['CULTURAL', 'SYMBOLIC']
+    }
+  ];
+
+  for (const rm of roleModels) {
+    const { capitals: rmCapitals, ...data } = rm;
+    const existing = await prisma.roleModel.findFirst({ where: { name: rm.name } });
+    if (!existing) {
+      await prisma.roleModel.create({
+        data: {
+          ...data,
+          relatedCapitals: {
+            create: rmCapitals.map(cap => ({ capitalTypeId: capitalIdMap[cap] }))
+          }
+        }
+      });
+    }
+  }
+
+  // --- RESOURCES (Culture and Emotional) ---
+  console.log('Seeding Resources...');
+  const resources = [
+    {
+      type: 'CULTURAL',
+      title: 'Museu de Arte do Rio (MAR) - Ingresso Gratuito',
+      category: 'Museu',
+      description: 'O MAR oferece entrada gratuita às terças-feiras.',
+      city: 'Rio de Janeiro',
+      state: 'RJ',
+      online: false,
+      featured: true,
+      capitals: ['CULTURAL']
+    },
+    {
+      type: 'EMOTIONAL',
+      title: 'CVV - Centro de Valorização da Vida',
+      category: 'Apoio Psicológico',
+      description: 'Atendimento voluntário e gratuito 24h para apoio emocional.',
+      online: true,
+      featured: true,
+      capitals: ['EMOTIONAL']
+    }
+  ];
+
+  for (const res of resources) {
+    const { capitals: resCapitals, ...data } = res;
+    // @ts-ignore
+    const existing = await prisma.resource.findFirst({ where: { title: res.title } });
+    if (!existing) {
+      await prisma.resource.create({
+        data: {
+          ...data,
+          // @ts-ignore
+          type: res.type,
+          relatedCapitals: {
+            create: resCapitals.map(cap => ({ capitalTypeId: capitalIdMap[cap] }))
+          }
+        }
+      });
+    }
+  }
+
+  // --- GUIDES ---
+  console.log('Seeding Guides...');
+  const guides = [
+    {
+      title: 'Descomplicando o ENEM',
+      category: 'ENEM',
+      description: 'O guia definitivo para entender o Exame Nacional do Ensino Médio.',
+      whatIs: 'O ENEM é a principal porta de entrada para a educação superior no Brasil.',
+      whoCan: 'Qualquer pessoa que já concluiu ou está concluindo o Ensino Médio.',
+      featured: true,
+      capitals: ['CULTURAL', 'ECONOMIC'],
+      steps: ['Faça a inscrição no site do INEP', 'Pague a taxa ou solicite isenção', 'Acompanhe o local de prova', 'Faça a prova em dois domingos'],
+      documents: ['RG ou documento oficial com foto', 'Caneta esferográfica preta (tubo transparente)']
+    }
+  ];
+
+  for (const g of guides) {
+    const { steps, documents, capitals: gCapitals, ...data } = g;
+    const existing = await prisma.guide.findFirst({ where: { title: g.title } });
+    if (!existing) {
+      await prisma.guide.create({
+        data: {
+          ...data,
+          steps: {
+            create: steps.map((s, idx) => ({ order: idx + 1, text: s }))
+          },
+          documents: {
+            create: documents.map((d, idx) => ({ order: idx + 1, text: d }))
+          },
+          relatedCapitals: {
+            create: gCapitals.map(cap => ({ capitalTypeId: capitalIdMap[cap] }))
+          }
+        }
+      });
+    }
+  }
+
+  // --- MISSIONS ---
+  console.log('Seeding Missions...');
+  const missions = [
+    {
+      title: 'Primeiros Passos no Jogo',
+      description: 'Complete seu perfil e explore a plataforma para ganhar seus primeiros pontos.',
+      difficulty: 'EASY',
+      steps: [
+        { order: 1, title: 'Completar Perfil', description: 'Preencha todos os dados do seu perfil de estudante.' },
+        { order: 2, title: 'Salvar uma Oportunidade', description: 'Explore o Radar e salve sua primeira oportunidade.' }
+      ],
+      rewards: [
+        { capital: 'CULTURAL', points: 10 },
+        { capital: 'SOCIAL', points: 5 }
+      ]
+    }
+  ];
+
+  for (const m of missions) {
+    const { steps, rewards, ...data } = m;
+    const existing = await prisma.mission.findFirst({ where: { title: m.title } });
+    if (!existing) {
+      await prisma.mission.create({
+        data: {
+          ...data,
+          steps: {
+            create: steps.map(s => ({ order: s.order, title: s.title, description: s.description }))
+          },
+          rewards: {
+            create: rewards.map(r => ({ points: r.points, capitalTypeId: capitalIdMap[r.capital] }))
+          }
+        }
+      });
+    }
+  }
+
 }
 
 main()

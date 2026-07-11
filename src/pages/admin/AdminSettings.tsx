@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Save, LogOut, CheckCircle2, Lock, Mail, Globe, Layout, Calendar, Bell, User, Camera, Eye, EyeOff, ShieldCheck, MonitorSmartphone, X } from 'lucide-react';
+import { Save, LogOut, CheckCircle2, Lock, Mail, Globe, Layout, Calendar, Bell, User, Camera, Eye, EyeOff, Shield, Smartphone, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export function AdminSettings() {
@@ -374,7 +374,7 @@ export function AdminSettings() {
                       <div key={session.id} className="flex items-center justify-between p-4 bg-stone-50 rounded-xl border border-stone-200">
                         <div className="flex items-center gap-4">
                           <div className={`p-2 rounded-lg ${session.current ? 'bg-amber-100 text-amber-600' : 'bg-stone-200 text-stone-500'}`}>
-                            <MonitorSmartphone className="w-5 h-5" />
+                            <Smartphone className="w-5 h-5" />
                           </div>
                           <div>
                             <p className="font-bold text-stone-900 text-sm">
@@ -435,7 +435,7 @@ export function AdminSettings() {
             {passwordSuccess ? (
               <div className="p-8 text-center space-y-4">
                 <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <ShieldCheck className="w-8 h-8" />
+                  <Shield className="w-8 h-8" />
                 </div>
                 <h3 className="text-xl font-bold text-stone-900">Senha Alterada!</h3>
                 <p className="text-stone-500">Sua senha foi atualizada com sucesso.</p>

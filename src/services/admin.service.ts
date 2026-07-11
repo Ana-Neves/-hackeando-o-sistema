@@ -16,13 +16,13 @@ export const adminService = {
 
   // Users
   getAdminUsers: async (): Promise<AdminUser[]> => {
-    const { data } = await api.get<AdminUser[]>('/admin/users');
-    return data;
+    const { data } = await api.get<any>('/admin/users');
+    return Array.isArray(data?.data) ? data.data : data;
   },
 
   updateAdminUser: async (id: string, payload: Partial<AdminUser>): Promise<AdminUser> => {
-    const { data } = await api.put<AdminUser>(`/admin/users/${id}`, payload);
-    return data;
+    const { data } = await api.put<any>(`/admin/users/${id}`, payload);
+    return data?.data || data;
   },
 
   deleteAdminUser: async (id: string): Promise<void> => {
@@ -31,18 +31,18 @@ export const adminService = {
 
   // Capitals
   getAdminCapitals: async (): Promise<AdminCapital[]> => {
-    const { data } = await api.get<AdminCapital[]>('/admin/capitals');
-    return data;
+    const { data } = await api.get<any>('/admin/capitals');
+    return Array.isArray(data?.data) ? data.data : data;
   },
 
   createCapital: async (payload: Partial<AdminCapital>): Promise<AdminCapital> => {
-    const { data } = await api.post<AdminCapital>('/admin/capitals', payload);
-    return data;
+    const { data } = await api.post<any>('/admin/capitals', payload);
+    return data?.data || data;
   },
 
   updateCapital: async (id: string, payload: Partial<AdminCapital>): Promise<AdminCapital> => {
-    const { data } = await api.put<AdminCapital>(`/admin/capitals/${id}`, payload);
-    return data;
+    const { data } = await api.put<any>(`/admin/capitals/${id}`, payload);
+    return data?.data || data;
   },
 
   deleteCapital: async (id: string): Promise<void> => {
@@ -51,22 +51,26 @@ export const adminService = {
 
   // Generic Admin CRUD operations for other entities
   getEntities: async <T>(endpoint: string): Promise<T[]> => {
-    const { data } = await api.get<T[]>(`/admin/${endpoint}`);
-    return data;
+    const url = endpoint === 'opportunities' ? `/${endpoint}` : `/admin/${endpoint}`;
+    const { data } = await api.get<any>(url);
+    return Array.isArray(data?.data) ? data.data : data;
   },
 
   createEntity: async <T>(endpoint: string, payload: any): Promise<T> => {
-    const { data } = await api.post<T>(`/admin/${endpoint}`, payload);
-    return data;
+    const url = endpoint === 'opportunities' ? `/${endpoint}` : `/admin/${endpoint}`;
+    const { data } = await api.post<any>(url, payload);
+    return data?.data || data;
   },
 
   updateEntity: async <T>(endpoint: string, id: string, payload: any): Promise<T> => {
-    const { data } = await api.put<T>(`/admin/${endpoint}/${id}`, payload);
-    return data;
+    const url = endpoint === 'opportunities' ? `/${endpoint}` : `/admin/${endpoint}`;
+    const { data } = await api.put<any>(`${url}/${id}`, payload);
+    return data?.data || data;
   },
 
   deleteEntity: async (endpoint: string, id: string): Promise<void> => {
-    await api.delete(`/admin/${endpoint}/${id}`);
+    const url = endpoint === 'opportunities' ? `/${endpoint}` : `/admin/${endpoint}`;
+    await api.delete(`${url}/${id}`);
   }
 };
 

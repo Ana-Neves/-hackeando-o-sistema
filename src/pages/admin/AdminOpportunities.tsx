@@ -83,6 +83,7 @@ export function AdminOpportunities() {
               <input
                 type="text"
                 required
+                placeholder="Ex: Bolsa de Estudos Santander"
                 value={formData.title}
                 onChange={e => setFormData({ ...formData, title: e.target.value })}
                 className="w-full border-stone-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
@@ -93,6 +94,7 @@ export function AdminOpportunities() {
               <input
                 type="text"
                 required
+                placeholder="Ex: Santander Universidades"
                 value={formData.provider}
                 onChange={e => setFormData({ ...formData, provider: e.target.value })}
                 className="w-full border-stone-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
@@ -125,6 +127,7 @@ export function AdminOpportunities() {
               <label className="block text-sm font-medium text-stone-700 mb-1">Descrição Curta</label>
               <textarea
                 required
+                placeholder="Breve descrição sobre a oportunidade..."
                 value={formData.description}
                 onChange={e => setFormData({ ...formData, description: e.target.value })}
                 className="w-full border-stone-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
