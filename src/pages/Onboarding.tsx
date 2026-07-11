@@ -48,9 +48,6 @@ export function Onboarding() {
 
   const finishOnboarding = async () => {
     try {
-      console.log('[Onboarding] Conteúdo do localStorage antes do submit:', {
-        token: localStorage.getItem('@hackeando_token') ? 'PRESENT' : 'MISSING',
-      });
       const response = await submitOnboarding({
         age: Number(age) || 16,
         city,

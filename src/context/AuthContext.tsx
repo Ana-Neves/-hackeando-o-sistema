@@ -57,7 +57,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const response = await authService.login(data);
     setToken(response.token);
     setUser(response.user);
-    console.log('[AuthContext] login success, token saved:', response.token.substring(0, 10) + '...');
     return response;
   };
 
@@ -65,7 +64,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const response = await authService.register(data);
     setToken(response.token);
     setUser(response.user);
-    console.log('[AuthContext] register success, token saved:', response.token.substring(0, 10) + '...');
     return response;
   };
 

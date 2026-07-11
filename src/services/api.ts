@@ -17,11 +17,9 @@ export const api = axios.create({
 
 api.interceptors.request.use((config) => {
   const token = getToken();
-  console.log('[API Interceptor] Token recuperado do localStorage:', token ? token.substring(0, 10) + '...' : 'NENHUM TOKEN ENCONTRADO');
   
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
-    console.log('[API Interceptor] Cabeçalho Authorization enviado:', config.headers.Authorization.substring(0, 20) + '...');
   }
   return config;
 });
