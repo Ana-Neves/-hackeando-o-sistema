@@ -2,27 +2,41 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Shield, Lock, Mail, Loader2 } from 'lucide-react';
 import { Logo } from '../../components/Logo';
+import { useAuth } from '../../context/AuthContext';
 
 export function AdminLogin() {
   const navigate = useNavigate();
+  const { login, logout } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleLogin = (e: any) => {
+  const handleLogin = async (e: any) => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
     
-    setTimeout(() => {
-      setIsLoading(false);
-      if (email === 'admin@hackeandoosistema.com' && password === 'admin123') {
+    try {
+      const response = await login({ email, password });
+      
+      if (response.user.role === 'ADMIN') {
         navigate('/admin/dashboard');
       } else {
-        setError('Credenciais inválidas. Use a conta de demonstração.');
+        logout();
+        setError('Acesso negado. Usuário sem permissões administrativas.');
       }
-    }, 800);
+    } catch (err: any) {
+      if (err.response?.status === 401) {
+        setError('Email ou senha incorretos.');
+      } else if (err.response?.status === 403) {
+        setError('Sua conta está bloqueada.');
+      } else {
+        setError('Erro ao comunicar com o servidor.');
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

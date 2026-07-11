@@ -69,7 +69,7 @@ export function AdminSettings() {
       }
     }
     setActiveTab(tabId);
-    setIsDirty(false); // Ignore unsaved changes for the demo if they switch tabs
+    setIsDirty(false); // Ignore unsaved changes if they switch tabs
   };
 
   // Block navigation if dirty
