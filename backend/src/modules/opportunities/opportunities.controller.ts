@@ -3,6 +3,17 @@ import prisma from '../../config/prisma';
 import { AuthRequest } from '../../middlewares/auth.middleware';
 import { matchingService } from '../matching/matching.service';
 
+/**
+ * Responsabilidade:
+ * Gerenciar as regras de negócio e rotas de Oportunidades (Opportunity).
+ * Controla os filtros avançados, paginação, algoritmos de recomendação (matchingService),
+ * favoritar/salvar e as operações do painel Administrativo (CRUD).
+ */
+
+/**
+ * Retorna as oportunidades que são recomendadas para o usuário.
+ * O cálculo é delegado ao matchingService, que avalia o perfil do estudante contra a lista de Oportunidades.
+ */
 export const getRecommendedOpportunities = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;

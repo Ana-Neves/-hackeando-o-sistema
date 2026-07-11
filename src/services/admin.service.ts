@@ -1,6 +1,12 @@
 import { api } from './api';
 import { DashboardStats, AdminUser, AdminCapital } from '../types/admin.types';
 
+/**
+ * Responsabilidade:
+ * Camada de comunicação (Axios) estrita para as rotas HTTP restritas ao painel administrativo.
+ * Define o contrato das requisições, endpoints consumidos e mapeia os formatos de retorno esperados.
+ * Não deve armazenar estado.
+ */
 export const adminService = {
   // Dashboard
   getDashboardStats: async (): Promise<DashboardStats> => {

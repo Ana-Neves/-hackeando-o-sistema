@@ -1,5 +1,12 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 
+/**
+ * Responsabilidade:
+ * Gerencia puramente estados de navegação globais de UI (ex: controle de fluxo
+ * entre onboarding e telas autenticadas).
+ * NÃO armazena dados de backend; delega toda a fonte de verdade para o React Query.
+ */
+
 interface AppContextType {
   isAuthenticated: boolean;
   isOnboarded: boolean;
@@ -19,7 +26,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     setIsAuthenticated(false);
     setIsOnboarded(false);
-    // Ideally this would also clear tokens or trigger queryClient.clear()
   };
   
   const completeOnboarding = () => setIsOnboarded(true);

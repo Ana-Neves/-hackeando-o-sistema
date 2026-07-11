@@ -9,6 +9,12 @@ export interface AuthRequest extends Request {
   };
 }
 
+/**
+ * Responsabilidade:
+ * Middleware de segurança base. Exige que a requisição possua um token JWT válido.
+ * Anexa o ID e a role do usuário decodificados à requisição.
+ * Impede ativamente a passagem de usuários bloqueados (isActive: false) no sistema.
+ */
 export const authenticate = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
     const authHeader = req.headers.authorization;

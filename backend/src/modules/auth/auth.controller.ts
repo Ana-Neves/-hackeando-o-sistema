@@ -4,6 +4,15 @@ import jwt from 'jsonwebtoken';
 import prisma from '../../config/prisma';
 import { AuthRequest } from '../../middlewares/auth.middleware';
 
+/**
+ * Responsabilidade:
+ * Este módulo gerencia o registro de usuários, autenticação (login),
+ * e recuperação de dados da sessão ativa.
+ *
+ * É responsável por criar a fundação do perfil do estudante e seus Capitais
+ * no momento do registro, assegurando integridade transacional.
+ */
+
 const generateToken = (id: string, role: string) => {
   if (!process.env.JWT_SECRET) {
     throw new Error('JWT_SECRET is not defined in environment variables');
@@ -12,27 +21,29 @@ const generateToken = (id: string, role: string) => {
   return jwt.sign({ id, role }, secret, { expiresIn: '7d' });
 };
 
+/**
+ * Cria um novo User com a role "STUDENT".
+ * 
+ * Durante a criação, os 5 Capitais base são provisionados transacionalmente.
+ * Se os capitais não existirem no banco, atua como fallback gerando-os.
+ */
 export const register = async (req: Request, res: Response): Promise<void> => {
   try {
     const { name, email, password } = req.body;
 
-    // Validation
     if (!name || !email || !password) {
       res.status(400).json({ error: 'Name, email, and password are required.' });
       return;
     }
 
-    // Check existing email
     const existingUser = await prisma.user.findUnique({ where: { email } });
     if (existingUser) {
       res.status(400).json({ error: 'Email already in use.' });
       return;
     }
 
-    // Hash password
     const passwordHash = await bcrypt.hash(password, 10);
 
-    // Create user and initialize capitals in a transaction to ensure atomic creation
     const user = await prisma.$transaction(async (tx) => {
       const newUser = await tx.user.create({
         data: {
@@ -43,10 +54,8 @@ export const register = async (req: Request, res: Response): Promise<void> => {
         },
       });
 
-      // Fetch all dynamic capital types available in the DB
       let capitalTypes = await tx.capitalType.findMany();
       
-      // Fallback: If capitals are missing (e.g. seeder not run), ensure the core 5 exist transactionally
       const coreCapitals = ['ECONOMIC', 'CULTURAL', 'SOCIAL', 'SYMBOLIC', 'EMOTIONAL'];
       for (const capName of coreCapitals) {
         if (!capitalTypes.find((ct) => ct.name === capName)) {
@@ -55,7 +64,6 @@ export const register = async (req: Request, res: Response): Promise<void> => {
         }
       }
 
-      // Initialize all capitals for this new user to zero
       if (capitalTypes.length > 0) {
         const userCapitalsData = capitalTypes.map((ct) => ({
           userId: newUser.id,
@@ -92,6 +100,11 @@ export const register = async (req: Request, res: Response): Promise<void> => {
   }
 };
 
+/**
+ * Valida credenciais e gera o JWT.
+ * 
+ * Rejeita explicitamente contas que sofreram bloqueio via painel administrativo (isActive: false).
+ */
 export const login = async (req: Request, res: Response): Promise<void> => {
   try {
     const { email, password } = req.body;
@@ -105,11 +118,13 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       where: { email },
       include: { profile: true }
     });
+    
     if (!user) {
       res.status(401).json({ error: 'Invalid credentials.' });
       return;
     }
 
+    // Intercepta tentativas de login de usuários bloqueados pelo sistema
     if (!user.isActive) {
       res.status(403).json({ error: 'Forbidden. User account is blocked.' });
       return;
@@ -141,6 +156,10 @@ export const login = async (req: Request, res: Response): Promise<void> => {
   }
 };
 
+/**
+ * Recupera o perfil completo do usuário logado (usando o ID extraído do JWT).
+ * Traz as informações de status dos Capitais associados a ele.
+ */
 export const getMe = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;

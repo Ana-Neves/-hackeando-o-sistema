@@ -2,6 +2,17 @@ import { Response } from 'express';
 import prisma from '../../config/prisma';
 import { AuthRequest } from '../../middlewares/auth.middleware';
 
+/**
+ * Responsabilidade:
+ * Este módulo gerencia as operações sobre o User e Profile.
+ * Abrange tanto as rotas restritas ao próprio usuário (ex: getProfile, submitOnboarding),
+ * quanto o CRUD administrativo (getUsers, updateUser, deleteUser) utilizado no painel de controle.
+ */
+
+/**
+ * Retorna os dados do perfil do estudante.
+ * Inclui também o mapeamento do array de Capitais, que detalha os pontos do usuário.
+ */
 export const getProfile = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;

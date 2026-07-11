@@ -1,6 +1,12 @@
 import { api } from './api';
 import { Opportunity, OpportunityFilters, PaginatedResponse, RecommendedOpportunity } from '../types/opportunity.types';
 
+/**
+ * Responsabilidade:
+ * Centralizar a comunicação de rede (Axios) com a API para todo o ecossistema de Oportunidades.
+ * Mapeia filtros, conversão de paginação URLSearchParams e as chamadas
+ * de salvar/remover favoritos pelo estudante.
+ */
 export const opportunityService = {
   async getOpportunities(filters?: OpportunityFilters): Promise<PaginatedResponse<Opportunity>> {
     const params = new URLSearchParams();

@@ -2,6 +2,13 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { adminService } from '../services/admin.service';
 import { toast } from 'sonner';
 
+/**
+ * Responsabilidade:
+ * Centralizar os React Query Hooks (queries e mutations) utilizados nas telas do painel administrativo.
+ * Abstrai a comunicação assíncrona, faz invalidação inteligente do cache global da aplicação e 
+ * exibe toasts automáticos de sucesso ou erro.
+ */
+
 export const useAdminDashboardStats = () => {
   return useQuery({
     queryKey: ['adminDashboardStats'],
@@ -95,6 +102,12 @@ export const useAdminCapitals = () => {
   };
 };
 
+/**
+ * Hook Mutation Genérico:
+ * Utilizado por componentes como AdminCulture, AdminMissions, etc.
+ * Após o sucesso, invalida automaticamente a lista baseando-se no `queryKeyName`
+ * fornecido, garantindo que a UI se atualize com os dados do PostgreSQL.
+ */
 export const useAdminEntity = <T>(endpoint: string, queryKeyName: string) => {
   const queryClient = useQueryClient();
 

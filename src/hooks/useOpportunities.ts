@@ -2,6 +2,14 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { opportunityService } from '../services/opportunity.service';
 import { OpportunityFilters } from '../types/opportunity.types';
 
+/**
+ * Responsabilidade:
+ * Mapear os endpoints de Oportunidades para os fluxos reativos do React Query.
+ * Disponibiliza hooks de leitura com suporte a filtros e hooks de escrita (mutations) 
+ * que, em caso de sucesso, invalidam a chave de cache ['opportunities', 'saved'],
+ * recarregando automaticamente os favoritos do usuário na UI.
+ */
+
 export const useOpportunities = (filters?: OpportunityFilters) => {
   return useQuery({
     queryKey: ['opportunities', filters],

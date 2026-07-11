@@ -3,8 +3,19 @@ import prisma from '../../config/prisma';
 import { AuthRequest } from '../../middlewares/auth.middleware';
 import { missionsService } from './missions.service';
 
+/**
+ * Responsabilidade:
+ * Orquestrar as rotas do ciclo de vida das Missões (Mission).
+ * Inclui a listagem para o usuário, controle de progresso local (startMission, completeStep)
+ * e o gerenciamento administrativo do catálogo de Missões e suas recompensas (CRUD).
+ */
+
 // --- STUDENT ENDPOINTS ---
 
+/**
+ * Retorna a lista completa de Missões disponíveis no banco.
+ * As missões englobam todas as "steps" sequenciais e "rewards" do Capital associado.
+ */
 export const getMissions = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const missions = await prisma.mission.findMany({
