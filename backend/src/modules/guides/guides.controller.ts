@@ -4,7 +4,11 @@ import { AuthRequest } from '../../middlewares/auth.middleware';
 
 export const getGuides = async (req: Request, res: Response): Promise<void> => {
   try {
-    const guides = await guidesService.getGuides();
+    const { search, category } = req.query;
+    const guides = await guidesService.getGuides({
+      search: search as string,
+      category: category as string,
+    });
     res.json({ data: guides });
   } catch (error) {
     res.status(500).json({ error: 'Internal server error' });

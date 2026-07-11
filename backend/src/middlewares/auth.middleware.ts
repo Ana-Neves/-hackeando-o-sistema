@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import prisma from '../config/prisma';
 
 export interface AuthRequest extends Request {
   user?: {
@@ -8,7 +9,7 @@ export interface AuthRequest extends Request {
   };
 }
 
-export const authenticate = (req: AuthRequest, res: Response, next: NextFunction): void => {
+export const authenticate = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
     const authHeader = req.headers.authorization;
     
@@ -18,10 +19,29 @@ export const authenticate = (req: AuthRequest, res: Response, next: NextFunction
     }
 
     const token = authHeader.split(' ')[1];
-    const secret = process.env.JWT_SECRET || 'your-super-secret-jwt-key';
+    
+    if (!process.env.JWT_SECRET) {
+      throw new Error('JWT_SECRET is not defined in environment variables');
+    }
+    const secret = process.env.JWT_SECRET;
 
     const decoded = jwt.verify(token, secret) as { id: string; role: string };
     
+    const user = await prisma.user.findUnique({
+      where: { id: decoded.id },
+      select: { isActive: true }
+    });
+
+    if (!user) {
+      res.status(401).json({ error: 'Unauthorized. User not found.' });
+      return;
+    }
+
+    if (!user.isActive) {
+      res.status(403).json({ error: 'Forbidden. User account is blocked.' });
+      return;
+    }
+
     req.user = {
       id: decoded.id,
       role: decoded.role
@@ -29,6 +49,11 @@ export const authenticate = (req: AuthRequest, res: Response, next: NextFunction
 
     next();
   } catch (error) {
+    if (error instanceof Error && error.message === 'JWT_SECRET is not defined in environment variables') {
+      console.error(error);
+      res.status(500).json({ error: 'Internal Server Error' });
+      return;
+    }
     res.status(401).json({ error: 'Unauthorized. Invalid token.' });
   }
 };

@@ -3,7 +3,9 @@ import { Target, ArrowRight, CircleDollarSign, Lightbulb, Network, Award, Heart,
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { CapitalsList } from '../components/CapitalsList';
+import { MissionCard } from '../components/MissionCard';
 import { useAuth } from '../context/AuthContext';
+import { useMyMissions, useAvailableMissions, useStartMission } from '../hooks/useMissions';
 import { useRecommendedOpportunities, useSavedOpportunities, useSaveOpportunity, useRemoveSavedOpportunity } from '../hooks/useOpportunities';
 
 const CAPITAL_ICONS = {
@@ -45,7 +47,25 @@ export function Dashboard() {
     greetingMessage = 'Sua jornada para crescer na carreira começa aqui.';
   }
 
-  const activeMission = null; // Backend endpoint not yet available
+  const { data: myMissionsData, isLoading: isLoadingMyMissions } = useMyMissions();
+  const { data: availableMissionsData, isLoading: isLoadingAvailable } = useAvailableMissions();
+  const startMissionMutation = useStartMission();
+
+  // Determine which mission to show
+  // 1. Check if there's any mission IN_PROGRESS
+  const inProgressMission = myMissionsData?.find(m => m.status === 'IN_PROGRESS');
+  
+  // 2. If not, suggest the first available mission that the user hasn't started/completed
+  const startedMissionIds = myMissionsData?.map(m => m.missionId) || [];
+  const suggestedMission = availableMissionsData?.find(m => !startedMissionIds.includes(m.id));
+
+  const handleStartMission = (missionId: string) => {
+    startMissionMutation.mutate(missionId);
+  };
+
+  const handleContinueMission = (missionId: string) => {
+    navigate(`/app/missions/${missionId}`);
+  };
 
   const recommendedOpportunities = recommendedData || [];
 
@@ -58,14 +78,31 @@ export function Dashboard() {
       </header>
 
       {/* Hero Mission */}
-      {activeMission ? (
-        <motion.section 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-gradient-to-br from-amber-50 to-red-50 rounded-3xl p-6 md:p-8 border border-red-100 relative overflow-hidden"
-        >
-          {/* Mission UI could go here when ready */}
-        </motion.section>
+      {isLoadingMyMissions || isLoadingAvailable ? (
+        <div className="bg-stone-50 rounded-3xl p-12 flex justify-center border border-stone-200">
+          <div className="w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full animate-spin"></div>
+        </div>
+      ) : inProgressMission ? (
+        <MissionCard 
+          mission={inProgressMission.mission}
+          progress={inProgressMission.progress}
+          status="IN_PROGRESS"
+          onAction={() => handleContinueMission(inProgressMission.mission.id)}
+        />
+      ) : suggestedMission ? (
+        <div className="space-y-4">
+          <MissionCard 
+            mission={suggestedMission}
+            status="AVAILABLE"
+            onAction={() => handleStartMission(suggestedMission.id)}
+            isLoading={startMissionMutation.isPending}
+          />
+          {startMissionMutation.isError && (
+            <p className="text-sm font-bold text-red-500 bg-red-50 p-3 rounded-xl border border-red-100 text-center">
+              Ocorreu um erro ao iniciar a missão. Tente novamente.
+            </p>
+          )}
+        </div>
       ) : (
         <motion.section 
           initial={{ opacity: 0, y: 20 }}
@@ -73,9 +110,9 @@ export function Dashboard() {
           className="bg-stone-50 rounded-3xl p-6 md:p-8 border border-stone-200 relative overflow-hidden flex flex-col items-center justify-center text-center"
         >
           <Target className="w-12 h-12 text-stone-300 mb-4" />
-          <h2 className="text-xl font-bold text-stone-900 mb-2">Sistema de Missões em Breve</h2>
+          <h2 className="text-xl font-bold text-stone-900 mb-2">Você completou todas as missões!</h2>
           <p className="text-stone-500 max-w-md">
-            Estamos preparando missões personalizadas baseadas no seu perfil para te guiar na sua jornada.
+            Volte mais tarde para novas missões personalizadas.
           </p>
         </motion.section>
       )}

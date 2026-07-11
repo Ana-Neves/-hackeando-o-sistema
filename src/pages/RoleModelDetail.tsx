@@ -1,17 +1,27 @@
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { USER_DATA } from '../data/mockData';
 import { CapitalsList } from '../components/CapitalsList';
-import { ArrowLeft, MapPin, Quote, ExternalLink } from 'lucide-react';
+import { ArrowLeft, MapPin, Quote, ExternalLink, Loader2 } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useAppContext } from '../context/AppContext';
+import { useRoleModel } from '../hooks/useRoleModels';
 
 export function RoleModelDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { globalRoleModels } = useAppContext();
-  const model = globalRoleModels.find(m => m.id === Number(id));
+  const { data: model, isLoading, isError } = useRoleModel(id as string);
 
-  if (!model) return <div className="p-8">História não encontrada.</div>;
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[50vh]">
+        <Loader2 className="w-8 h-8 text-emerald-500 animate-spin" />
+      </div>
+    );
+  }
+
+  if (isError || !model) {
+    return <div className="p-8 text-center text-stone-500">História não encontrada.</div>;
+  }
+
+  const mappedCapitals = model.relatedCapitals?.map(rc => rc.capitalType.name) || [];
 
   return (
     <div className="max-w-4xl mx-auto p-6 md:p-8 space-y-8">
@@ -30,29 +40,31 @@ export function RoleModelDetail() {
             className="bg-white rounded-3xl p-6 border border-stone-200 text-center shadow-sm"
           >
             <img 
-              src={model.avatar} 
+              src={model.avatarUrl || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80'} 
               alt={model.name}
               className="w-32 h-32 rounded-full object-cover border-4 border-stone-50 mx-auto mb-4 shadow-sm"
             />
             <h1 className="text-2xl font-bold text-stone-900">{model.name}</h1>
             <p className="text-stone-500 font-medium flex items-center justify-center gap-1 mt-1">
-              <MapPin className="w-4 h-4" /> {model.location.name}
+              <MapPin className="w-4 h-4" /> Brasil
             </p>
           </motion.div>
           
-          <div className="bg-emerald-50 rounded-2xl p-6 border border-emerald-100">
-            <h3 className="font-bold text-emerald-900 mb-3 text-sm uppercase tracking-wider">Oportunidades Usadas</h3>
-            <ul className="space-y-3">
-              {(model.opportunitiesHelped || []).map((opp, i) => (
-                <li key={i} className="flex items-center justify-between text-emerald-800 text-sm font-medium bg-white px-3 py-2 rounded-lg shadow-sm">
-                  {opp}
-                  <Link to="/app/radar" className="text-emerald-500 hover:text-emerald-700">
-                    <ExternalLink className="w-4 h-4" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {model.opportunitiesHelped && model.opportunitiesHelped.length > 0 && (
+            <div className="bg-emerald-50 rounded-2xl p-6 border border-emerald-100">
+              <h3 className="font-bold text-emerald-900 mb-3 text-sm uppercase tracking-wider">Oportunidades Usadas</h3>
+              <ul className="space-y-3">
+                {model.opportunitiesHelped.map((rel) => (
+                  <li key={rel.id} className="flex items-center justify-between text-emerald-800 text-sm font-medium bg-white px-3 py-2 rounded-lg shadow-sm">
+                    <span className="truncate pr-2">{rel.opportunity.title}</span>
+                    <Link to={`/app/radar/opportunity/${rel.opportunityId}`} className="text-emerald-500 hover:text-emerald-700 flex-shrink-0">
+                      <ExternalLink className="w-4 h-4" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
         <div className="md:col-span-2 space-y-8">
@@ -69,23 +81,27 @@ export function RoleModelDetail() {
             </div>
 
             <div className="space-y-6">
-              <div>
-                <h3 className="font-bold text-stone-900 mb-2">De onde partiu</h3>
-                <p className="text-stone-600 leading-relaxed">{model.background}</p>
-              </div>
-              <div>
-                <h3 className="font-bold text-stone-900 mb-2">Desafios</h3>
-                <p className="text-stone-600 leading-relaxed">{model.challenges}</p>
-              </div>
+              {model.background && (
+                <div>
+                  <h3 className="font-bold text-stone-900 mb-2">De onde partiu</h3>
+                  <p className="text-stone-600 leading-relaxed whitespace-pre-wrap">{model.background}</p>
+                </div>
+              )}
+              {model.challenges && (
+                <div>
+                  <h3 className="font-bold text-stone-900 mb-2">Desafios</h3>
+                  <p className="text-stone-600 leading-relaxed whitespace-pre-wrap">{model.challenges}</p>
+                </div>
+              )}
               <div>
                 <h3 className="font-bold text-stone-900 mb-2">A História Completa</h3>
-                <p className="text-stone-600 leading-relaxed">{model.fullStory}</p>
+                <p className="text-stone-600 leading-relaxed whitespace-pre-wrap">{model.story}</p>
               </div>
               
-              {model.capitals && (
+              {mappedCapitals.length > 0 && (
                 <div className="mt-8 pt-6 border-t border-stone-100">
                   <h3 className="font-bold text-stone-900 mb-3 text-sm uppercase tracking-wider">Este conteúdo desenvolve:</h3>
-                  <CapitalsList capitals={model.capitals} showName={true} />
+                  <CapitalsList capitals={mappedCapitals} showName={true} />
                 </div>
               )}
             </div>

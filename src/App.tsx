@@ -5,6 +5,7 @@
 
 import { ReactNode } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Toaster } from 'sonner';
 import { Layout } from './components/layout/Layout';
 import { AdminLayout } from './components/layout/AdminLayout';
 
@@ -30,6 +31,7 @@ import { CultureDetail } from './pages/CultureDetail';
 import { Emotional } from './pages/Emotional';
 import { EmotionalDetail } from './pages/EmotionalDetail';
 import { Settings } from './pages/Settings';
+import { MissionDetail } from './pages/MissionDetail';
 
 // Admin Pages
 import { AdminOpportunities } from './pages/admin/AdminOpportunities';
@@ -42,6 +44,7 @@ import { AdminMissions } from './pages/admin/AdminMissions';
 import { AdminUsers } from './pages/admin/AdminUsers';
 import { AdminCapitals } from './pages/admin/AdminCapitals';
 import { AdminSettings } from './pages/admin/AdminSettings';
+import { AdminGuides } from './pages/admin/AdminGuides';
 
 import { AppProvider, useAppContext } from './context/AppContext';
 
@@ -108,6 +111,7 @@ export default function App() {
             <Route path="cultura/:id" element={<CultureDetail />} />
             <Route path="equilibrio" element={<Emotional />} />
             <Route path="equilibrio/:id" element={<EmotionalDetail />} />
+            <Route path="missions/:id" element={<MissionDetail />} />
             <Route path="perfil" element={<StudentProfile />} />
             <Route path="configuracoes" element={<Settings />} />
           </Route>
@@ -122,11 +126,13 @@ export default function App() {
              <Route path="cultura" element={<AdminCulture />} />
              <Route path="equilibrio" element={<AdminEmotional />} />
              <Route path="missoes" element={<AdminMissions />} />
+             <Route path="burocracias" element={<AdminGuides />} />
              <Route path="usuarios" element={<AdminUsers />} />
              <Route path="capitais" element={<AdminCapitals />} />
           </Route>
             </Routes>
           </BrowserRouter>
+          <Toaster richColors position="top-right" />
         </AppProvider>
       </AuthProvider>
     </QueryClientProvider>

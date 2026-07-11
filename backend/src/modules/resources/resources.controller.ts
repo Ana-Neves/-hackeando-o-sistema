@@ -1,12 +1,24 @@
 import { Request, Response } from 'express';
 import { resourcesService } from './resources.service';
 import { AuthRequest } from '../../middlewares/auth.middleware';
+import { ResourceType } from '@prisma/client';
 
 export const getResources = async (req: Request, res: Response): Promise<void> => {
   try {
-    const resources = await resourcesService.getResources();
+    const { type, category, state, search, featured, online } = req.query;
+    
+    const filters = {
+      type: type as ResourceType,
+      category: category as string,
+      state: state as string,
+      search: search as string,
+      featured: featured ? featured === 'true' : undefined,
+      online: online ? online === 'true' : undefined,
+    };
+
+    const resources = await resourcesService.getResources(filters);
     res.json({ data: resources });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ error: 'Internal server error' });
   }
 };

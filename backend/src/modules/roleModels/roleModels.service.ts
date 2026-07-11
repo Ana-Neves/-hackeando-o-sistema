@@ -2,11 +2,31 @@ import prisma from '../../config/prisma';
 
 export class RoleModelsService {
   public async getRoleModels() {
-    return prisma.roleModel.findMany();
+    return prisma.roleModel.findMany({
+      orderBy: { order: 'asc' },
+      include: {
+        relatedCapitals: {
+          include: { capitalType: true }
+        },
+        opportunitiesHelped: {
+          include: { opportunity: true }
+        }
+      }
+    });
   }
 
   public async getRoleModelById(id: string) {
-    return prisma.roleModel.findUnique({ where: { id } });
+    return prisma.roleModel.findUnique({ 
+      where: { id },
+      include: {
+        relatedCapitals: {
+          include: { capitalType: true }
+        },
+        opportunitiesHelped: {
+          include: { opportunity: true }
+        }
+      }
+    });
   }
 
   public async createRoleModel(data: any) {

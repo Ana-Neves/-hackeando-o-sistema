@@ -1,0 +1,7 @@
+src/modules/guides/guides.service.ts:3 - GuidesService (used in module)
+src/modules/matching/matching.service.ts:1 - MatchingWeights (used in module)
+src/modules/matching/matching.service.ts:8 - MatchingResult (used in module)
+src/modules/matching/matching.service.ts:14 - MatchingService (used in module)
+src/modules/missions/missions.service.ts:3 - MissionsService (used in module)
+src/modules/resources/resources.service.ts:13 - ResourcesService (used in module)
+src/modules/roleModels/roleModels.service.ts:3 - RoleModelsService (used in module)

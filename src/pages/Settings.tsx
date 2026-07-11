@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Save, LogOut, Shield, Key, Trash2 } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
+import { useProfile } from '../hooks/useProfile';
 
 const BRAZILIAN_STATES = [
   'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 
@@ -10,16 +11,29 @@ const BRAZILIAN_STATES = [
 
 export function Settings() {
   const navigate = useNavigate();
-  const { userProfile, updateProfile, logout } = useAppContext();
+  const { logout } = useAppContext();
+  const { data: user } = useProfile();
   
-  const [name, setName] = useState(userProfile.name || '');
-  const [email, setEmail] = useState('ana.carolinemms22@gmail.com');
-  const [age, setAge] = useState(userProfile.age?.toString() || '');
-  const [city, setCity] = useState(userProfile.city || '');
-  const [state, setState] = useState(userProfile.state || '');
-  const [education, setEducation] = useState(userProfile.education || '');
-  const [avatar, setAvatar] = useState(userProfile.avatar || '');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [age, setAge] = useState('');
+  const [city, setCity] = useState('');
+  const [state, setState] = useState('');
+  const [education, setEducation] = useState('');
+  const [avatar, setAvatar] = useState('');
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      setName(user.name || '');
+      setEmail(user.email || '');
+      setAge(user.profile?.age?.toString() || '');
+      setCity(user.profile?.city || '');
+      setState(user.profile?.state || '');
+      setEducation(user.profile?.educationLevel || '');
+      setAvatar(user.avatarUrl || '👩🏽‍🦱');
+    }
+  }, [user]);
 
   const handleImageUpload = (e: any) => {
     const file = e.target.files?.[0];
@@ -30,14 +44,7 @@ export function Settings() {
   };
 
   const handleSave = () => {
-    updateProfile({
-      name,
-      age: Number(age),
-      city,
-      state,
-      education,
-      avatar,
-    });
+    // API update not yet implemented
     navigate(-1);
   };
 

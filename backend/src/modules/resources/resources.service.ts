@@ -1,14 +1,63 @@
+import { ResourceType } from '@prisma/client';
 import prisma from '../../config/prisma';
 
+interface ResourceFilters {
+  type?: ResourceType;
+  category?: string;
+  state?: string;
+  search?: string;
+  featured?: boolean;
+  online?: boolean;
+}
+
 export class ResourcesService {
-  public async getResources() {
-    return prisma.resource.findMany();
+  public async getResources(filters: ResourceFilters = {}) {
+    const { type, category, state, search, featured, online } = filters;
+    const where: any = {};
+
+    if (type) where.type = type;
+    if (category) where.category = category;
+    if (state) where.state = state;
+    if (featured !== undefined) where.featured = featured;
+    if (online !== undefined) where.online = online;
+
+    if (search) {
+      where.OR = [
+        { title: { contains: search, mode: 'insensitive' } },
+        { description: { contains: search, mode: 'insensitive' } },
+        { city: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
+    return prisma.resource.findMany({
+      where,
+      include: {
+        relatedCapitals: {
+          include: {
+            capitalType: true,
+          },
+        },
+      },
+      orderBy: [
+        { featured: 'desc' },
+        { order: 'asc' },
+        { title: 'asc' },
+      ],
+    });
   }
 
   public async getResourceById(id: string) {
-    return prisma.resource.findUnique({ where: { id } });
+    return prisma.resource.findUnique({
+      where: { id },
+      include: {
+        relatedCapitals: {
+          include: {
+            capitalType: true,
+          },
+        },
+      },
+    });
   }
-
   public async createResource(data: any) {
     return prisma.resource.create({ data });
   }

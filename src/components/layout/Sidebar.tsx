@@ -1,6 +1,6 @@
 import { Home, Compass, Map, BookOpen, User, Heart, Palette, Shield } from 'lucide-react';
 import { NavLink, Link } from 'react-router-dom';
-import { useAppContext } from '../../context/AppContext';
+import { useAuth } from '../../context/AuthContext';
 import { Logo } from '../Logo';
 
 const navItems = [
@@ -14,7 +14,12 @@ const navItems = [
 ];
 
 export function Sidebar() {
-  const { userProfile } = useAppContext();
+  const { user } = useAuth();
+  
+  const totalPoints = user?.capitals?.reduce((acc: number, cap: any) => acc + cap.currentPoints, 0) || 0;
+  const globalLevel = Math.floor(totalPoints / 100) + 1;
+  const avatar = user?.avatarUrl || '👩🏽‍🦱';
+  const name = user?.name || 'Estudante';
   
   return (
     <aside className="hidden md:flex w-64 flex-col border-r border-stone-200 bg-[#F4F0E6] h-screen sticky top-0">
@@ -46,11 +51,11 @@ export function Sidebar() {
       <div className="p-4 mt-auto border-t border-stone-200">
         <div className="bg-white border border-stone-200 rounded-xl p-4 shadow-sm flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-stone-100 flex items-center justify-center text-xl shrink-0">
-            {userProfile.avatar}
+            {avatar}
           </div>
           <div className="overflow-hidden">
-            <p className="text-sm font-bold text-stone-900 truncate">{userProfile.name}</p>
-            <p className="text-xs font-bold text-stone-500">Nível {userProfile.level}</p>
+            <p className="text-sm font-bold text-stone-900 truncate">{name}</p>
+            <p className="text-xs font-bold text-stone-500">Nível {globalLevel}</p>
           </div>
         </div>
       </div>

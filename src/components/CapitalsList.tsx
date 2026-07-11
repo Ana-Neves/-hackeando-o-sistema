@@ -1,4 +1,4 @@
-import { CAPITALS_INFO } from '../data/mockData';
+import { CAPITALS_INFO } from '../constants/capitals';
 
 export function CapitalsList({ capitals, showName = true }: { capitals?: string[], showName?: boolean }) {
   if (!capitals || capitals.length === 0) return null;

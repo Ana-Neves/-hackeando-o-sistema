@@ -1,41 +1,35 @@
 import { useState } from 'react';
 import { Settings, LogOut, ChevronRight, Bookmark, CircleDollarSign, Lightbulb, Network, Award, Heart as HeartIcon, CheckCircle2, Target } from 'lucide-react';
-import { motion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
-import { useAuth } from '../context/AuthContext';
 import { useProfile } from '../hooks/useProfile';
+import { useSavedOpportunities } from '../hooks/useOpportunities';
+import { useSavedResources } from '../hooks/useResources';
+import { useMyMissions } from '../hooks/useMissions';
 
 export function StudentProfile() {
   const navigate = useNavigate();
-  const { logout } = useAuth();
-  const { data: user, isLoading, isError } = useProfile();
+  const { logout } = useAppContext();
+  const { data: user, isLoading: isProfileLoading, isError: isProfileError } = useProfile();
   
-  const { 
-    userProfile: mockProfile, 
-    savedOpportunities, 
-    savedCulture, 
-    savedEmotional,
-    globalOpportunities,
-    globalCulture,
-    globalEmotional
-  } = useAppContext();
+  const { data: savedOpps = [] } = useSavedOpportunities();
+  const { data: savedResources = [] } = useSavedResources();
+  const { data: myMissions = [] } = useMyMissions();
   
   const [activeTab, setActiveTab] = useState('saved');
 
-  if (isLoading) {
+  if (isProfileLoading) {
     return <div className="min-h-[50vh] flex items-center justify-center"><div className="w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full animate-spin"></div></div>;
   }
 
-  if (isError || !user) {
+  if (isProfileError || !user) {
     return <div className="p-8 text-center text-red-500">Erro ao carregar o perfil.</div>;
   }
 
-  const profile = user.profile || mockProfile;
+  const profile = user.profile || {};
 
-  const savedOpps = globalOpportunities.filter(opp => savedOpportunities.includes(opp.id));
-  const savedCultures = globalCulture.filter(event => savedCulture.includes(event.id));
-  const savedEmotionals = globalEmotional.filter(res => savedEmotional.includes(res.id));
+  const savedCultures = savedResources.filter(res => res.type === 'CULTURAL');
+  const savedEmotionals = savedResources.filter(res => res.type === 'EMOTIONAL');
 
   return (
     <div className="max-w-4xl mx-auto p-6 md:p-8 space-y-8 pb-24">
@@ -44,12 +38,12 @@ export function StudentProfile() {
         <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]" />
         
         <div className="w-24 h-24 rounded-full bg-emerald-500 flex items-center justify-center text-3xl font-bold text-white shrink-0 relative z-10 border-4 border-stone-800">
-          {user.name?.charAt(0) || 'A'}
+          {user.avatarUrl ? <img src={user.avatarUrl} alt="Avatar" className="w-full h-full rounded-full object-cover" /> : (user.name?.charAt(0) || 'A')}
         </div>
         
         <div className="flex-1 text-center md:text-left relative z-10">
           <h1 className="text-3xl font-bold text-white mb-2">{user.name}</h1>
-          <p className="text-stone-400 mb-4">{profile.city}, {profile.state} • {profile.educationLevel || profile.education}</p>
+          <p className="text-stone-400 mb-4">{profile.city || 'Cidade'}, {profile.state || 'UF'} • {profile.educationLevel || 'Ensino Médio'}</p>
           
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
             {(profile.goals || []).map(goal => (
@@ -60,7 +54,7 @@ export function StudentProfile() {
           </div>
         </div>
 
-        <button className="absolute top-4 right-4 p-2 text-stone-400 hover:text-white transition-colors z-10">
+        <button onClick={() => navigate('/app/settings')} className="absolute top-4 right-4 p-2 text-stone-400 hover:text-white transition-colors z-10">
           <Settings className="w-6 h-6" />
         </button>
       </div>
@@ -90,7 +84,7 @@ export function StudentProfile() {
                   <div key={opp.id} onClick={() => navigate(`/app/radar/${opp.id}`)} className="bg-white border border-stone-200 p-4 rounded-xl flex items-center justify-between hover:border-amber-300 transition-colors cursor-pointer group">
                     <div>
                       <h3 className="font-bold text-stone-900 group-hover:text-amber-700 transition-colors">{opp.title}</h3>
-                      <p className="text-sm text-stone-500">{opp.organization}</p>
+                      <p className="text-sm text-stone-500">{opp.provider}</p>
                     </div>
                     <ChevronRight className="w-5 h-5 text-stone-300 group-hover:text-amber-500" />
                   </div>
@@ -124,7 +118,7 @@ export function StudentProfile() {
                   <div key={res.id} onClick={() => navigate(`/app/equilibrio/${res.id}`)} className="bg-white border border-stone-200 p-4 rounded-xl flex items-center justify-between hover:border-rose-300 transition-colors cursor-pointer group">
                     <div>
                       <h3 className="font-bold text-stone-900 group-hover:text-rose-700 transition-colors">{res.title}</h3>
-                      <p className="text-sm text-stone-500">{res.typeOfSupport}</p>
+                      <p className="text-sm text-stone-500">{res.category}</p>
                     </div>
                     <ChevronRight className="w-5 h-5 text-stone-300 group-hover:text-rose-500" />
                   </div>
@@ -145,26 +139,34 @@ export function StudentProfile() {
 
       {activeTab === 'missions' && (
         <div className="space-y-6">
-          {mockProfile.activeMissions.map((mission: any, i: number) => (
-             <div key={i} className="bg-stone-50 border border-stone-200 rounded-2xl p-6">
+          {myMissions.length === 0 ? (
+            <div className="text-center py-12 text-stone-500">
+              <Target className="w-12 h-12 text-stone-300 mx-auto mb-4" />
+              <p>Você ainda não iniciou nenhuma missão.</p>
+            </div>
+          ) : myMissions.map((mission: any) => {
+             const progress = mission.mission?.steps ? Math.round(((mission.completedSteps?.length || 0) / mission.mission.steps.length) * 100) : 0;
+             return (
+             <div key={mission.id} onClick={() => navigate(`/app/missoes/${mission.missionId}`)} className="bg-stone-50 border border-stone-200 rounded-2xl p-6 cursor-pointer hover:border-amber-300 transition-colors">
                <div className="flex items-start gap-4 mb-4">
                  <div className="bg-red-100 p-3 rounded-xl">
                    <Target className="w-6 h-6 text-red-600" />
                  </div>
-                 <div>
-                    <h3 className="font-bold text-lg text-stone-900">{mission.title}</h3>
-                    <p className="text-stone-500 text-sm">{mission.type}</p>
+                 <div className="flex-1">
+                    <h3 className="font-bold text-lg text-stone-900">{mission.mission?.title}</h3>
+                    <p className="text-stone-500 text-sm">{mission.mission?.difficulty}</p>
                  </div>
                </div>
                <div className="w-full bg-stone-200 rounded-full h-2.5 mb-2">
-                  <div className="bg-red-500 h-2.5 rounded-full" style={{ width: `${mission.progress}%` }}></div>
+                  <div className="bg-red-500 h-2.5 rounded-full transition-all" style={{ width: `${progress}%` }}></div>
                </div>
                <div className="flex justify-between text-xs font-bold text-stone-400">
                  <span>Progresso</span>
-                 <span>{mission.progress}%</span>
+                 <span>{progress}%</span>
                </div>
              </div>
-          ))}
+             )
+          })}
         </div>
       )}
 

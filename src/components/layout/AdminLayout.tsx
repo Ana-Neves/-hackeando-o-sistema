@@ -59,6 +59,17 @@ export function AdminLayout() {
             Cultura & Inspiração
           </NavLink>
           <NavLink
+            to="/admin/burocracias"
+            className={({ isActive }) =>
+              `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
+                isActive ? 'bg-amber-500 text-white' : 'text-stone-400 hover:bg-stone-800 hover:text-white'
+              }`
+            }
+          >
+            <Book className="w-5 h-5 shrink-0" />
+            Burocracias
+          </NavLink>
+          <NavLink
             to="/admin/equilibrio"
             className={({ isActive }) =>
               `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${

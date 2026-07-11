@@ -1,12 +1,43 @@
 import prisma from '../../config/prisma';
 
 export class GuidesService {
-  public async getGuides() {
-    return prisma.guide.findMany();
+  public async getGuides(filters: { search?: string; category?: string } = {}) {
+    const where: any = {};
+    
+    if (filters.category) {
+      where.category = filters.category;
+    }
+    
+    if (filters.search) {
+      where.OR = [
+        { title: { contains: filters.search, mode: 'insensitive' } },
+        { description: { contains: filters.search, mode: 'insensitive' } },
+      ];
+    }
+
+    return prisma.guide.findMany({
+      where,
+      orderBy: [
+        { featured: 'desc' },
+        { order: 'asc' },
+        { title: 'asc' }
+      ],
+      include: {
+        relatedCapitals: { include: { capitalType: true } },
+      }
+    });
   }
 
   public async getGuideById(id: string) {
-    return prisma.guide.findUnique({ where: { id } });
+    return prisma.guide.findUnique({ 
+      where: { id },
+      include: {
+        steps: { orderBy: { order: 'asc' } },
+        documents: { orderBy: { order: 'asc' } },
+        relatedCapitals: { include: { capitalType: true } },
+        opportunities: { include: { opportunity: true } },
+      }
+    });
   }
 
   public async createGuide(data: any) {

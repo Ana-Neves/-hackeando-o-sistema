@@ -1,252 +1,172 @@
-import { useState } from 'react';
-import { Edit, X, PieChart, Activity, BookOpen, Users, Medal, Heart } from 'lucide-react';
-import { useAppContext } from '../../context/AppContext';
-
-export interface CapitalDef {
-  id: string;
-  name: string;
-  description: string;
-  explanation: string;
-  color: string;
-  iconName: string;
-}
-
-const initialCapitals: CapitalDef[] = [
-  {
-    id: 'economico',
-    name: 'Capital Econômico',
-    description: 'Recursos financeiros e materiais.',
-    explanation: 'Dinheiro, bolsas de estudo, auxílios, moradia, alimentação e materiais básicos. É a base material para se sustentar durante os estudos.',
-    color: 'bg-green-100 text-green-700 border-green-200',
-    iconName: 'Activity'
-  },
-  {
-    id: 'cultural',
-    name: 'Capital Cultural',
-    description: 'Conhecimentos, repertório e habilidades.',
-    explanation: 'Livros que você leu, filmes, museus, idiomas que fala, e como você se expressa. O sistema valoriza um certo tipo de cultura, e precisamos aprender a navegar nela.',
-    color: 'bg-purple-100 text-purple-700 border-purple-200',
-    iconName: 'BookOpen'
-  },
-  {
-    id: 'social',
-    name: 'Capital Social',
-    description: 'Rede de contatos e relacionamentos.',
-    explanation: 'Quem você conhece. Amigos, professores, mentores e profissionais que podem te abrir portas, indicar para vagas ou dar bons conselhos.',
-    color: 'bg-blue-100 text-blue-700 border-blue-200',
-    iconName: 'Users'
-  },
-  {
-    id: 'simbolico',
-    name: 'Capital Simbólico',
-    description: 'Reconhecimento, status e prestígio.',
-    explanation: 'O peso do seu currículo. Diplomas de instituições reconhecidas, prêmios, certificados e a credibilidade que a sociedade te dá.',
-    color: 'bg-amber-100 text-amber-700 border-amber-200',
-    iconName: 'Medal'
-  },
-  {
-    id: 'emocional',
-    name: 'Capital Emocional',
-    description: 'Saúde mental e resiliência.',
-    explanation: 'Sua capacidade de lidar com frustrações, pressão, síndrome do impostor e o cansaço. É a base que sustenta todos os outros capitais na nossa jornada.',
-    color: 'bg-rose-100 text-rose-700 border-rose-200',
-    iconName: 'Heart'
-  }
-];
+import React, { useState } from 'react';
+import { useAdminCapitals } from '../../hooks/useAdmin';
+import { Trash2, Edit, Plus } from 'lucide-react';
 
 export function AdminCapitals() {
-  const [capitals, setCapitals] = useState<CapitalDef[]>(initialCapitals);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState<CapitalDef | null>(null);
-  
-  const { globalOpportunities, globalCulture, globalEmotional } = useAppContext();
+  const { capitalsQuery, createCapital, updateCapital, deleteCapital } = useAdminCapitals();
+  const [isEditing, setIsEditing] = useState<string | null>(null);
+  const [formData, setFormData] = useState({ name: '', description: '', icon: '' });
 
-  const handleOpenEdit = (item: CapitalDef) => {
-    setEditingItem(item);
-    setIsModalOpen(true);
+  if (capitalsQuery.isLoading) {
+    return (
+      <div className="p-8 flex justify-center">
+        <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  if (capitalsQuery.isError) {
+    return (
+      <div className="p-8">
+        <div className="bg-red-50 text-red-600 p-4 rounded-xl border border-red-100">
+          Erro ao carregar capitais.
+        </div>
+      </div>
+    );
+  }
+
+  const capitals = capitalsQuery.data || [];
+
+  const handleEdit = (cap: any) => {
+    setIsEditing(cap.id);
+    setFormData({ name: cap.name, description: cap.description || '', icon: cap.icon || '' });
   };
 
-  const handleSave = (e: any) => {
+  const handleCancel = () => {
+    setIsEditing(null);
+    setFormData({ name: '', description: '', icon: '' });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (editingItem) {
-      setCapitals(prev => prev.map(c => c.id === editingItem.id ? editingItem : c));
+    if (isEditing && isEditing !== 'new') {
+      await updateCapital({ id: isEditing, payload: formData });
+    } else {
+      await createCapital(formData);
     }
-    setIsModalOpen(false);
+    handleCancel();
   };
-
-  const getStats = (capId: string) => {
-    const opps = globalOpportunities.filter(o => o.tags?.includes(capId) || o.type === capId).length;
-    const cult = globalCulture.filter(c => c.capitals?.includes(capId)).length;
-    const emo = globalEmotional.filter(e => e.capitals?.includes(capId)).length;
-    // Mock missions for now
-    const missions = capId === 'emocional' ? 2 : capId === 'cultural' ? 4 : 3;
-    
-    return {
-      opps,
-      cult,
-      emo,
-      missions,
-      total: opps + cult + emo + missions
-    };
-  };
-
-  const IconComponent = ({ name, className }: { name: string, className?: string }) => {
-    switch (name) {
-      case 'Activity': return <Activity className={className} />;
-      case 'BookOpen': return <BookOpen className={className} />;
-      case 'Users': return <Users className={className} />;
-      case 'Medal': return <Medal className={className} />;
-      case 'Heart': return <Heart className={className} />;
-      default: return <PieChart className={className} />;
-    }
-  };
-
-  // Simple visualization calculation
-  const totalResourcesOverall = capitals.reduce((acc, cap) => acc + getStats(cap.id).total, 0);
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-8">
-      <header>
-        <h1 className="text-3xl font-bold text-stone-900">Metodologia: Os 5 Capitais</h1>
-        <p className="text-stone-500 mt-1">Gerencie a espinha dorsal educacional da plataforma.</p>
-      </header>
-
-      {/* Visualization */}
-      <div className="bg-stone-900 rounded-3xl p-8 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]" />
-        <div className="relative z-10">
-          <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-            <PieChart className="w-5 h-5 text-amber-400" />
-            Distribuição de Recursos Atuais
-          </h2>
-          <div className="space-y-4">
-            {capitals.map(cap => {
-              const stats = getStats(cap.id);
-              const percent = totalResourcesOverall > 0 ? Math.round((stats.total / totalResourcesOverall) * 100) : 0;
-              return (
-                <div key={cap.id} className="flex items-center gap-4">
-                  <div className="w-48 text-stone-300 font-medium text-sm flex items-center gap-2">
-                    <IconComponent name={cap.iconName} className="w-4 h-4" />
-                    {cap.name}
-                  </div>
-                  <div className="flex-1 bg-stone-800 rounded-full h-3 overflow-hidden">
-                    <div 
-                      className="h-full rounded-full" 
-                      style={{ 
-                        width: `${percent}%`,
-                        backgroundColor: cap.color.includes('green') ? '#34d399' : cap.color.includes('purple') ? '#c084fc' : cap.color.includes('blue') ? '#60a5fa' : cap.color.includes('amber') ? '#fbbf24' : '#fb7185'
-                      }} 
-                    />
-                  </div>
-                  <div className="w-16 text-right text-stone-400 text-sm font-bold">{percent}%</div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+    <div className="p-8">
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-bold">Gerenciar Capitais</h1>
+        <button
+          onClick={() => {
+            setIsEditing('new');
+            setFormData({ name: '', description: '', icon: '' });
+          }}
+          className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 transition-colors flex items-center gap-2"
+        >
+          <Plus size={16} />
+          Novo Capital
+        </button>
       </div>
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {capitals.map(cap => {
-          const stats = getStats(cap.id);
-          return (
-            <div key={cap.id} className="bg-white rounded-2xl border border-stone-200 overflow-hidden flex flex-col">
-              <div className={`p-6 border-b ${cap.color.split(' ')[2]} ${cap.color.split(' ')[0]}`}>
-                <div className="flex justify-between items-start mb-4">
-                  <div className={`p-3 rounded-xl bg-white/50 backdrop-blur-sm ${cap.color.split(' ')[1]}`}>
-                     <IconComponent name={cap.iconName} className="w-6 h-6" />
-                  </div>
-                  <button onClick={() => handleOpenEdit(cap)} className="p-2 bg-white/50 hover:bg-white rounded-lg transition-colors" title="Editar">
-                    <Edit className="w-4 h-4" />
-                  </button>
-                </div>
-                <h3 className={`text-xl font-bold ${cap.color.split(' ')[1]}`}>{cap.name}</h3>
-                <p className={`text-sm mt-1 opacity-80 ${cap.color.split(' ')[1]}`}>{cap.description}</p>
-              </div>
-              <div className="p-6 flex-1 bg-stone-50">
-                <div className="grid grid-cols-2 gap-4 mb-6">
-                  <div className="bg-white p-3 rounded-xl border border-stone-200">
-                    <div className="text-2xl font-bold text-stone-900">{stats.opps}</div>
-                    <div className="text-xs font-bold text-stone-400 uppercase">Oportunidades</div>
-                  </div>
-                  <div className="bg-white p-3 rounded-xl border border-stone-200">
-                    <div className="text-2xl font-bold text-stone-900">{stats.missions}</div>
-                    <div className="text-xs font-bold text-stone-400 uppercase">Missões</div>
-                  </div>
-                  <div className="bg-white p-3 rounded-xl border border-stone-200">
-                    <div className="text-2xl font-bold text-stone-900">{stats.cult}</div>
-                    <div className="text-xs font-bold text-stone-400 uppercase">Cultura</div>
-                  </div>
-                  <div className="bg-white p-3 rounded-xl border border-stone-200">
-                    <div className="text-2xl font-bold text-stone-900">{stats.emo}</div>
-                    <div className="text-xs font-bold text-stone-400 uppercase">Emocional</div>
-                  </div>
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold text-stone-400 uppercase mb-2">Explicação Educacional</h4>
-                  <p className="text-sm text-stone-600 line-clamp-3">{cap.explanation}</p>
-                </div>
-              </div>
+      {isEditing && (
+        <form onSubmit={handleSubmit} className="bg-white p-6 rounded-xl shadow-sm border border-stone-200 mb-6">
+          <h2 className="text-lg font-bold mb-4">{isEditing === 'new' ? 'Novo Capital' : 'Editar Capital'}</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div>
+              <label className="block text-sm font-medium text-stone-700 mb-1">Nome</label>
+              <input
+                type="text"
+                required
+                value={formData.name}
+                onChange={e => setFormData({ ...formData, name: e.target.value })}
+                className="w-full border-stone-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+              />
             </div>
-          );
-        })}
-      </div>
-
-      {isModalOpen && editingItem && (
-        <div className="fixed inset-0 bg-stone-900/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-3xl w-full max-w-2xl shadow-xl">
-            <div className="p-6 border-b border-stone-100 flex justify-between items-center">
-              <h2 className="text-xl font-bold text-stone-900">Editar {editingItem.name}</h2>
-              <button onClick={() => setIsModalOpen(false)} className="p-2 hover:bg-stone-100 rounded-full transition-colors text-stone-500">
-                <X className="w-5 h-5" />
-              </button>
+            <div>
+              <label className="block text-sm font-medium text-stone-700 mb-1">Ícone</label>
+              <input
+                type="text"
+                value={formData.icon}
+                onChange={e => setFormData({ ...formData, icon: e.target.value })}
+                className="w-full border-stone-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                placeholder="Ex: Heart"
+              />
             </div>
-            <form onSubmit={handleSave} className="p-6 space-y-6">
-              
-              <div>
-                <label className="block text-sm font-bold text-stone-700 mb-2">Nome do Capital</label>
-                <input required type="text" value={editingItem.name} onChange={e => setEditingItem({...editingItem, name: e.target.value})} className="w-full bg-stone-50 border border-stone-200 rounded-xl py-3 px-4 focus:ring-amber-500 focus:border-amber-500" />
-              </div>
-
-              <div>
-                <label className="block text-sm font-bold text-stone-700 mb-2">Descrição Curta</label>
-                <input required type="text" value={editingItem.description} onChange={e => setEditingItem({...editingItem, description: e.target.value})} className="w-full bg-stone-50 border border-stone-200 rounded-xl py-3 px-4 focus:ring-amber-500 focus:border-amber-500" />
-              </div>
-
-              <div>
-                <label className="block text-sm font-bold text-stone-700 mb-2">Explicação Educacional (Para Alunos)</label>
-                <textarea required value={editingItem.explanation} onChange={e => setEditingItem({...editingItem, explanation: e.target.value})} className="w-full bg-stone-50 border border-stone-200 rounded-xl py-3 px-4 focus:ring-amber-500 focus:border-amber-500" rows={4}></textarea>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                   <label className="block text-sm font-bold text-stone-700 mb-2">Classes de Cor (Tailwind)</label>
-                   <input required type="text" value={editingItem.color} onChange={e => setEditingItem({...editingItem, color: e.target.value})} className="w-full bg-stone-50 border border-stone-200 rounded-xl py-3 px-4 focus:ring-amber-500 focus:border-amber-500 font-mono text-sm" />
-                </div>
-                <div>
-                   <label className="block text-sm font-bold text-stone-700 mb-2">Ícone (Lucide)</label>
-                   <select value={editingItem.iconName} onChange={e => setEditingItem({...editingItem, iconName: e.target.value})} className="w-full bg-stone-50 border border-stone-200 rounded-xl py-3 px-4 focus:ring-amber-500 focus:border-amber-500">
-                     <option value="Activity">Activity</option>
-                     <option value="BookOpen">BookOpen</option>
-                     <option value="Users">Users</option>
-                     <option value="Medal">Medal</option>
-                     <option value="Heart">Heart</option>
-                   </select>
-                </div>
-              </div>
-
-              <div className="pt-6 flex justify-end gap-3">
-                <button type="button" onClick={() => setIsModalOpen(false)} className="px-6 py-3 font-bold text-stone-600 hover:bg-stone-100 rounded-xl transition-colors">
-                  Cancelar
-                </button>
-                <button type="submit" className="px-6 py-3 font-bold bg-amber-500 hover:bg-amber-400 text-stone-900 rounded-xl transition-colors">
-                  Salvar Alterações
-                </button>
-              </div>
-            </form>
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-stone-700 mb-1">Descrição</label>
+              <textarea
+                value={formData.description}
+                onChange={e => setFormData({ ...formData, description: e.target.value })}
+                className="w-full border-stone-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                rows={3}
+              />
+            </div>
           </div>
-        </div>
+          <div className="flex gap-2 justify-end">
+            <button
+              type="button"
+              onClick={handleCancel}
+              className="px-4 py-2 text-stone-600 font-medium hover:bg-stone-100 rounded-lg transition-colors"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors"
+            >
+              Salvar
+            </button>
+          </div>
+        </form>
       )}
+
+      <div className="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-stone-50 border-b border-stone-200 text-sm text-stone-500">
+                <th className="p-4 font-medium">Nome</th>
+                <th className="p-4 font-medium">Descrição</th>
+                <th className="p-4 font-medium">Ícone</th>
+                <th className="p-4 font-medium text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-stone-100">
+              {capitals.map((cap) => (
+                <tr key={cap.id} className="hover:bg-stone-50 transition-colors">
+                  <td className="p-4 font-medium text-stone-800">{cap.name}</td>
+                  <td className="p-4 text-stone-600 max-w-md truncate">{cap.description || '-'}</td>
+                  <td className="p-4 text-stone-600">{(cap as any).icon || '-'}</td>
+                  <td className="p-4">
+                    <div className="flex justify-end gap-2">
+                      <button
+                        onClick={() => handleEdit(cap)}
+                        className="p-2 text-stone-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                        title="Editar"
+                      >
+                        <Edit size={18} />
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (window.confirm(`Tem certeza que deseja excluir o capital ${cap.name}?`)) {
+                            deleteCapital(cap.id);
+                          }
+                        }}
+                        className="p-2 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        title="Excluir"
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {capitals.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="p-8 text-center text-stone-500">
+                    Nenhum capital encontrado.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }

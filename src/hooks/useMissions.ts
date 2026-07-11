@@ -22,6 +22,8 @@ export function useStartMission() {
     mutationFn: (missionId: string) => missionService.startMission(missionId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['missions', 'my'] });
+      queryClient.invalidateQueries({ queryKey: ['missions', 'available'] });
+      queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
     },
   });
 }

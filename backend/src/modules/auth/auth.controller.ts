@@ -5,7 +5,10 @@ import prisma from '../../config/prisma';
 import { AuthRequest } from '../../middlewares/auth.middleware';
 
 const generateToken = (id: string, role: string) => {
-  const secret = process.env.JWT_SECRET || 'your-super-secret-jwt-key';
+  if (!process.env.JWT_SECRET) {
+    throw new Error('JWT_SECRET is not defined in environment variables');
+  }
+  const secret = process.env.JWT_SECRET;
   return jwt.sign({ id, role }, secret, { expiresIn: '7d' });
 };
 
@@ -107,6 +110,11 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
+    if (!user.isActive) {
+      res.status(403).json({ error: 'Forbidden. User account is blocked.' });
+      return;
+    }
+
     const isMatch = await bcrypt.compare(password, user.passwordHash);
     if (!isMatch) {
       res.status(401).json({ error: 'Invalid credentials.' });
@@ -152,6 +160,9 @@ export const getMe = async (req: AuthRequest, res: Response): Promise<void> => {
         location: true,
         createdAt: true,
         profile: true,
+        capitals: {
+          include: { capitalType: true }
+        },
       },
     });
 

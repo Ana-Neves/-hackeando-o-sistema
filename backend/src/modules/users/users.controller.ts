@@ -125,3 +125,73 @@ export const submitOnboarding = async (req: AuthRequest, res: Response): Promise
     res.status(500).json({ error: 'Internal server error saving onboarding data.' });
   }
 };
+
+// Admin endpoints
+
+export const getUsers = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const users = await prisma.user.findMany({
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        isActive: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: 'desc' }
+    });
+    res.json(users);
+  } catch (error) {
+    console.error('Error fetching users:', error);
+    res.status(500).json({ error: 'Internal server error fetching users.' });
+  }
+};
+
+export const updateUser = async (req: any, res: Response) => {
+  try {
+    const id = req.params.id as string;
+    const { role, isActive } = req.body;
+
+    const user = await prisma.user.update({
+      where: { id },
+      data: {
+        role: role !== undefined ? role : undefined,
+        isActive: isActive !== undefined ? isActive : undefined,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        isActive: true,
+      }
+    });
+
+    res.json(user);
+  } catch (error) {
+    console.error('Error updating user:', error);
+    res.status(500).json({ error: 'Internal server error updating user.' });
+  }
+};
+
+export const deleteUser = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const id = req.params.id as string;
+
+    // Prevent deleting oneself
+    if (req.user?.id === id) {
+      res.status(400).json({ error: 'Cannot delete your own account.' });
+      return;
+    }
+
+    await prisma.user.delete({
+      where: { id }
+    });
+
+    res.json({ message: 'User deleted successfully.' });
+  } catch (error) {
+    console.error('Error deleting user:', error);
+    res.status(500).json({ error: 'Internal server error deleting user.' });
+  }
+};

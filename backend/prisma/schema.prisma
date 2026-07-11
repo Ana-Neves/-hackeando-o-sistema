@@ -15,6 +15,7 @@ model User {
   role           String   @default("STUDENT") // STUDENT, ADMIN
   avatarUrl      String?
   location       String?
+  isActive       Boolean  @default(true)
   
   profile        StudentProfile?
   
@@ -56,6 +57,9 @@ model CapitalType {
   capitalHistory  CapitalHistory[]
   missionRewards  MissionReward[]
   opportunityCaps OpportunityCapital[]
+  roleModelCaps   RoleModelCapital[]
+  guideCaps       GuideCapital[]
+  resources       ResourceCapital[]
 }
 
 model UserCapital {
@@ -160,6 +164,8 @@ model Opportunity {
   
   relatedCapitals OpportunityCapital[]
   savedByUsers    UserSavedOpportunity[]
+  roleModels      RoleModelOpportunity[]
+  guides          GuideOpportunity[]
 }
 
 model OpportunityCapital {
@@ -183,14 +189,45 @@ model UserSavedOpportunity {
   @@unique([userId, opportunityId])
 }
 
+enum ResourceType {
+  CULTURAL
+  EMOTIONAL
+}
+
 model Resource {
   id              String   @id @default(uuid())
+  type            ResourceType
   title           String
-  type            String   // CULTURAL (Museum, Book) or EMOTIONAL (Therapy, Guide)
+  category        String   
   description     String
-  contentUrl      String?
-  
+  fullDescription String?
+  state           String?  
+  city            String?  
+  whoCan          String?
+  access          String?
+  link            String?  
+  image           String?
+  startDate       DateTime?
+  endDate         DateTime?
+  featured        Boolean  @default(false)
+  online          Boolean  @default(false)
+  order           Int?
+
+  howToParticipate String?
+  tags             String[] 
+
   savedByUsers    UserSavedResource[]
+  relatedCapitals ResourceCapital[]
+}
+
+model ResourceCapital {
+  id            String      @id @default(uuid())
+  resourceId    String
+  resource      Resource    @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  capitalTypeId String
+  capitalType   CapitalType @relation(fields: [capitalTypeId], references: [id])
+
+  @@unique([resourceId, capitalTypeId])
 }
 
 model Guide {
@@ -198,9 +235,54 @@ model Guide {
   title           String
   category        String   // ENEM, SISU, PROUNI, FIES
   description     String
-  content         String   // Markdown or rich text
+  whatIs          String?
+  whoCan          String?
+  icon            String?
+  color           String?
+  featured        Boolean  @default(false)
+  order           Int?
   
+  steps           GuideStep[]
+  documents       GuideDocument[]
   completedBy     UserCompletedGuide[]
+  relatedCapitals GuideCapital[]
+  opportunities   GuideOpportunity[]
+}
+
+model GuideStep {
+  id        String @id @default(uuid())
+  guideId   String
+  guide     Guide  @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  order     Int
+  text      String
+}
+
+model GuideDocument {
+  id        String @id @default(uuid())
+  guideId   String
+  guide     Guide  @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  order     Int?
+  text      String
+}
+
+model GuideCapital {
+  id            String      @id @default(uuid())
+  guideId       String
+  guide         Guide       @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  capitalTypeId String
+  capitalType   CapitalType @relation(fields: [capitalTypeId], references: [id])
+
+  @@unique([guideId, capitalTypeId])
+}
+
+model GuideOpportunity {
+  id             String      @id @default(uuid())
+  guideId        String
+  guide          Guide       @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  opportunityId  String
+  opportunity    Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@unique([guideId, opportunityId])
 }
 
 model RoleModel {
@@ -212,6 +294,39 @@ model RoleModel {
   locationLat     Float?
   locationLng     Float?
   avatarUrl       String?
+
+  // Scalability fields
+  category        String?
+  featured        Boolean @default(false)
+  order           Int?
+
+  // Structured content (instead of deriving from story)
+  background      String?
+  challenges      String? // Kept as String to match UI paragraph rendering, but structured separately for querying
+  
+  // Relations
+  opportunitiesHelped RoleModelOpportunity[]
+  relatedCapitals     RoleModelCapital[]
+}
+
+model RoleModelOpportunity {
+  id             String      @id @default(uuid())
+  roleModelId    String
+  roleModel      RoleModel   @relation(fields: [roleModelId], references: [id], onDelete: Cascade)
+  opportunityId  String
+  opportunity    Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@unique([roleModelId, opportunityId])
+}
+
+model RoleModelCapital {
+  id             String      @id @default(uuid())
+  roleModelId    String
+  roleModel      RoleModel   @relation(fields: [roleModelId], references: [id], onDelete: Cascade)
+  capitalTypeId  String
+  capitalType    CapitalType @relation(fields: [capitalTypeId], references: [id])
+
+  @@unique([roleModelId, capitalTypeId])
 }
 
 model Notification {
