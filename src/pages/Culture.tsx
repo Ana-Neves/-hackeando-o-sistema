@@ -148,9 +148,19 @@ export function Culture() {
                   
                   <div className="pt-4 border-t border-stone-100 flex items-center justify-between">
                     <span className="text-xs font-semibold text-stone-500 bg-stone-100 px-2 py-1 rounded-md">{event.access?.split('-')[0] || 'Acesso Livre'}</span>
-                    <span className="text-sm font-bold text-blue-600 group-hover:text-blue-800 transition-colors">
-                      Ver detalhes
-                    </span>
+                    <div className="flex items-center gap-3">
+                      {event.link && (
+                        <button 
+                          onClick={(e) => { e.stopPropagation(); window.open(event.link, '_blank'); }} 
+                          className="text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded-lg transition-colors"
+                        >
+                          Acessar
+                        </button>
+                      )}
+                      <span className="text-sm font-bold text-blue-600 group-hover:text-blue-800 transition-colors">
+                        Detalhes
+                      </span>
+                    </div>
                   </div>
                 </div>
               </motion.div>

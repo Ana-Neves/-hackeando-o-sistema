@@ -8,48 +8,48 @@ datasource db {
 }
 
 model User {
-  id             String   @id @default(uuid())
-  name           String
-  email          String   @unique
-  passwordHash   String
-  role           String   @default("STUDENT") // STUDENT, ADMIN
-  avatarUrl      String?
-  location       String?
-  isActive       Boolean  @default(true)
-  
-  profile        StudentProfile?
-  
-  capitals       UserCapital[]
-  capitalHistory CapitalHistory[]
-  missions       UserMission[]
-  missionSteps   UserMissionStep[]
-  savedOpps      UserSavedOpportunity[]
-  notifications  Notification[]
-  savedResources UserSavedResource[]
+  id           String  @id @default(uuid())
+  name         String
+  email        String  @unique
+  passwordHash String
+  role         String  @default("STUDENT") // STUDENT, ADMIN
+  avatarUrl    String?
+  location     String?
+  isActive     Boolean @default(true)
+
+  profile StudentProfile?
+
+  capitals        UserCapital[]
+  capitalHistory  CapitalHistory[]
+  missions        UserMission[]
+  missionSteps    UserMissionStep[]
+  savedOpps       UserSavedOpportunity[]
+  notifications   Notification[]
+  savedResources  UserSavedResource[]
   completedGuides UserCompletedGuide[]
-  
-  createdAt      DateTime @default(now())
+
+  createdAt DateTime @default(now())
 }
 
 model StudentProfile {
-  id               String @id @default(uuid())
-  userId           String @unique
-  user             User   @relation(fields: [userId], references: [id])
-  
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id])
+
   age              Int?
   city             String?
   state            String?
-  educationLevel   String?  
-  schoolType       String?  
-  interests        String[] 
+  educationLevel   String?
+  schoolType       String?
+  interests        String[]
   shortTermGoals   String[]
   challenges       String[]
-  socioeconomicCtx Json?    
+  socioeconomicCtx Json?
 }
 
 model CapitalType {
-  id          String   @id @default(uuid())
-  name        String   @unique // ECONOMIC, CULTURAL, SOCIAL, SYMBOLIC, EMOTIONAL
+  id          String  @id @default(uuid())
+  name        String  @unique // ECONOMIC, CULTURAL, SOCIAL, SYMBOLIC, EMOTIONAL
   description String?
   icon        String?
 
@@ -63,105 +63,106 @@ model CapitalType {
 }
 
 model UserCapital {
-  id             String      @id @default(uuid())
-  userId         String
-  user           User        @relation(fields: [userId], references: [id])
-  capitalTypeId  String
-  capitalType    CapitalType @relation(fields: [capitalTypeId], references: [id])
-  
-  level          Int         @default(1)
-  currentPoints  Int         @default(0)
+  id            String      @id @default(uuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id])
+  capitalTypeId String
+  capitalType   CapitalType @relation(fields: [capitalTypeId], references: [id])
+
+  level         Int @default(1)
+  currentPoints Int @default(0)
 
   @@unique([userId, capitalTypeId])
 }
 
 model CapitalHistory {
-  id             String      @id @default(uuid())
-  userId         String
-  user           User        @relation(fields: [userId], references: [id])
-  capitalTypeId  String
-  capitalType    CapitalType @relation(fields: [capitalTypeId], references: [id])
+  id            String      @id @default(uuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id])
+  capitalTypeId String
+  capitalType   CapitalType @relation(fields: [capitalTypeId], references: [id])
 
-  pointsGained   Int
-  reason         String      
-  createdAt      DateTime    @default(now())
+  pointsGained Int
+  reason       String
+  createdAt    DateTime @default(now())
 }
 
 model Mission {
-  id             String   @id @default(uuid())
-  title          String
-  description    String
-  difficulty     String   // EASY, MEDIUM, HARD
-  
-  steps          MissionStep[]
-  rewards        MissionReward[]
-  userMissions   UserMission[]
+  id          String @id @default(uuid())
+  title       String
+  description String
+  difficulty  String // EASY, MEDIUM, HARD
+
+  steps        MissionStep[]
+  rewards      MissionReward[]
+  userMissions UserMission[]
 }
 
 model MissionStep {
-  id             String   @id @default(uuid())
-  missionId      String
-  mission        Mission  @relation(fields: [missionId], references: [id])
-  order          Int
-  title          String
-  description    String
+  id          String  @id @default(uuid())
+  missionId   String
+  mission     Mission @relation(fields: [missionId], references: [id])
+  order       Int
+  title       String
+  description String
 
-  userSteps      UserMissionStep[]
+  userSteps UserMissionStep[]
 }
 
 model MissionReward {
-  id             String      @id @default(uuid())
-  missionId      String
-  mission        Mission     @relation(fields: [missionId], references: [id])
-  capitalTypeId  String
-  capitalType    CapitalType @relation(fields: [capitalTypeId], references: [id])
-  points         Int
+  id            String      @id @default(uuid())
+  missionId     String
+  mission       Mission     @relation(fields: [missionId], references: [id])
+  capitalTypeId String
+  capitalType   CapitalType @relation(fields: [capitalTypeId], references: [id])
+  points        Int
 }
 
 model UserMission {
-  id           String   @id @default(uuid())
-  userId       String
-  user         User     @relation(fields: [userId], references: [id])
-  missionId    String
-  mission      Mission  @relation(fields: [missionId], references: [id])
-  
-  status       String   @default("IN_PROGRESS") // IN_PROGRESS, COMPLETED
-  startedAt    DateTime @default(now())
-  completedAt  DateTime?
+  id        String  @id @default(uuid())
+  userId    String
+  user      User    @relation(fields: [userId], references: [id])
+  missionId String
+  mission   Mission @relation(fields: [missionId], references: [id])
+
+  status      String    @default("IN_PROGRESS") // IN_PROGRESS, COMPLETED
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
 
   @@unique([userId, missionId])
 }
 
 model UserMissionStep {
-  id             String      @id @default(uuid())
-  userId         String
-  user           User        @relation(fields: [userId], references: [id])
-  stepId         String
-  missionStep    MissionStep @relation(fields: [stepId], references: [id])
-  
-  completedAt    DateTime    @default(now())
+  id          String      @id @default(uuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  stepId      String
+  missionStep MissionStep @relation(fields: [stepId], references: [id])
+
+  completedAt DateTime @default(now())
 
   @@unique([userId, stepId])
 }
 
 model Opportunity {
-  id              String   @id @default(uuid())
+  id              String  @id @default(uuid())
   title           String
-  provider        String   
-  category        String   // SCHOLARSHIP, COURSE, INTERNSHIP, EVENT
+  provider        String
+  category        String // SCHOLARSHIP, COURSE, INTERNSHIP, EVENT
   description     String
   fullDescription String?
-  
-  isRemote        Boolean  @default(false)
-  city            String?
-  state           String?
-  
-  targetInterests String[] 
-  targetEducation String[] 
-  requirements    String[] 
-  
-  deadline        DateTime?
-  
+  externalUrl     String?
+
+  isRemote Boolean @default(false)
+  city     String?
+  state    String?
+
+  targetInterests String[]
+  targetEducation String[]
+  requirements    String[]
+
+  deadline DateTime?
+
   relatedCapitals OpportunityCapital[]
   savedByUsers    UserSavedOpportunity[]
   roleModels      RoleModelOpportunity[]
@@ -169,22 +170,22 @@ model Opportunity {
 }
 
 model OpportunityCapital {
-  id             String      @id @default(uuid())
-  opportunityId  String
-  opportunity    Opportunity @relation(fields: [opportunityId], references: [id])
-  capitalTypeId  String
-  capitalType    CapitalType @relation(fields: [capitalTypeId], references: [id])
+  id            String      @id @default(uuid())
+  opportunityId String
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id])
+  capitalTypeId String
+  capitalType   CapitalType @relation(fields: [capitalTypeId], references: [id])
 
   @@unique([opportunityId, capitalTypeId])
 }
 
 model UserSavedOpportunity {
-  id             String      @id @default(uuid())
-  userId         String
-  user           User        @relation(fields: [userId], references: [id])
-  opportunityId  String
-  opportunity    Opportunity @relation(fields: [opportunityId], references: [id])
-  savedAt        DateTime    @default(now())
+  id            String      @id @default(uuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id])
+  opportunityId String
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id])
+  savedAt       DateTime    @default(now())
 
   @@unique([userId, opportunityId])
 }
@@ -195,26 +196,26 @@ enum ResourceType {
 }
 
 model Resource {
-  id              String   @id @default(uuid())
+  id              String       @id @default(uuid())
   type            ResourceType
   title           String
-  category        String   
+  category        String
   description     String
   fullDescription String?
-  state           String?  
-  city            String?  
+  state           String?
+  city            String?
   whoCan          String?
   access          String?
-  link            String?  
+  link            String?
   image           String?
   startDate       DateTime?
   endDate         DateTime?
-  featured        Boolean  @default(false)
-  online          Boolean  @default(false)
+  featured        Boolean      @default(false)
+  online          Boolean      @default(false)
   order           Int?
 
   howToParticipate String?
-  tags             String[] 
+  tags             String[]
 
   savedByUsers    UserSavedResource[]
   relatedCapitals ResourceCapital[]
@@ -231,17 +232,17 @@ model ResourceCapital {
 }
 
 model Guide {
-  id              String   @id @default(uuid())
-  title           String
-  category        String   // ENEM, SISU, PROUNI, FIES
-  description     String
-  whatIs          String?
-  whoCan          String?
-  icon            String?
-  color           String?
-  featured        Boolean  @default(false)
-  order           Int?
-  
+  id          String  @id @default(uuid())
+  title       String
+  category    String // ENEM, SISU, PROUNI, FIES
+  description String
+  whatIs      String?
+  whoCan      String?
+  icon        String?
+  color       String?
+  featured    Boolean @default(false)
+  order       Int?
+
   steps           GuideStep[]
   documents       GuideDocument[]
   completedBy     UserCompletedGuide[]
@@ -250,19 +251,19 @@ model Guide {
 }
 
 model GuideStep {
-  id        String @id @default(uuid())
-  guideId   String
-  guide     Guide  @relation(fields: [guideId], references: [id], onDelete: Cascade)
-  order     Int
-  text      String
+  id      String @id @default(uuid())
+  guideId String
+  guide   Guide  @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  order   Int
+  text    String
 }
 
 model GuideDocument {
-  id        String @id @default(uuid())
-  guideId   String
-  guide     Guide  @relation(fields: [guideId], references: [id], onDelete: Cascade)
-  order     Int?
-  text      String
+  id      String @id @default(uuid())
+  guideId String
+  guide   Guide  @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  order   Int?
+  text    String
 }
 
 model GuideCapital {
@@ -276,91 +277,91 @@ model GuideCapital {
 }
 
 model GuideOpportunity {
-  id             String      @id @default(uuid())
-  guideId        String
-  guide          Guide       @relation(fields: [guideId], references: [id], onDelete: Cascade)
-  opportunityId  String
-  opportunity    Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  id            String      @id @default(uuid())
+  guideId       String
+  guide         Guide       @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  opportunityId String
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
 
   @@unique([guideId, opportunityId])
 }
 
 model RoleModel {
-  id              String @id @default(uuid())
-  name            String
-  trajectory      String 
-  quote           String
-  story           String
-  locationLat     Float?
-  locationLng     Float?
-  avatarUrl       String?
+  id          String  @id @default(uuid())
+  name        String
+  trajectory  String
+  quote       String
+  story       String
+  locationLat Float?
+  locationLng Float?
+  avatarUrl   String?
 
   // Scalability fields
-  category        String?
-  featured        Boolean @default(false)
-  order           Int?
+  category String?
+  featured Boolean @default(false)
+  order    Int?
 
   // Structured content (instead of deriving from story)
-  background      String?
-  challenges      String? // Kept as String to match UI paragraph rendering, but structured separately for querying
-  
+  background String?
+  challenges String? // Kept as String to match UI paragraph rendering, but structured separately for querying
+
   // Relations
   opportunitiesHelped RoleModelOpportunity[]
   relatedCapitals     RoleModelCapital[]
 }
 
 model RoleModelOpportunity {
-  id             String      @id @default(uuid())
-  roleModelId    String
-  roleModel      RoleModel   @relation(fields: [roleModelId], references: [id], onDelete: Cascade)
-  opportunityId  String
-  opportunity    Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  id            String      @id @default(uuid())
+  roleModelId   String
+  roleModel     RoleModel   @relation(fields: [roleModelId], references: [id], onDelete: Cascade)
+  opportunityId String
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
 
   @@unique([roleModelId, opportunityId])
 }
 
 model RoleModelCapital {
-  id             String      @id @default(uuid())
-  roleModelId    String
-  roleModel      RoleModel   @relation(fields: [roleModelId], references: [id], onDelete: Cascade)
-  capitalTypeId  String
-  capitalType    CapitalType @relation(fields: [capitalTypeId], references: [id])
+  id            String      @id @default(uuid())
+  roleModelId   String
+  roleModel     RoleModel   @relation(fields: [roleModelId], references: [id], onDelete: Cascade)
+  capitalTypeId String
+  capitalType   CapitalType @relation(fields: [capitalTypeId], references: [id])
 
   @@unique([roleModelId, capitalTypeId])
 }
 
 model Notification {
-  id             String   @id @default(uuid())
-  userId         String
-  user           User     @relation(fields: [userId], references: [id])
-  
-  type           String   // DEADLINE_REMINDER, MISSION_UPDATE, NEW_OPPORTUNITY
-  title          String
-  message        String
-  isRead         Boolean  @default(false)
-  linkUrl        String?  
-  
-  createdAt      DateTime @default(now())
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  type    String // DEADLINE_REMINDER, MISSION_UPDATE, NEW_OPPORTUNITY
+  title   String
+  message String
+  isRead  Boolean @default(false)
+  linkUrl String?
+
+  createdAt DateTime @default(now())
 }
 
 model UserSavedResource {
-  id           String   @id @default(uuid())
-  userId       String
-  user         User     @relation(fields: [userId], references: [id])
-  resourceId   String
-  resource     Resource @relation(fields: [resourceId], references: [id])
-  savedAt      DateTime @default(now())
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  resourceId String
+  resource   Resource @relation(fields: [resourceId], references: [id])
+  savedAt    DateTime @default(now())
 
   @@unique([userId, resourceId])
 }
 
 model UserCompletedGuide {
-  id           String   @id @default(uuid())
-  userId       String
-  user         User     @relation(fields: [userId], references: [id])
-  guideId      String
-  guide        Guide    @relation(fields: [guideId], references: [id])
-  completedAt  DateTime @default(now())
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  guideId     String
+  guide       Guide    @relation(fields: [guideId], references: [id])
+  completedAt DateTime @default(now())
 
   @@unique([userId, guideId])
 }

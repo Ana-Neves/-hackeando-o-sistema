@@ -44,6 +44,7 @@ async function main() {
       requirements: ['Estar cursando o Ensino Médio em escola pública', 'Disponibilidade de 10h semanais'],
       deadline: new Date('2026-10-15'),
       capitals: ['ECONOMIC', 'CULTURAL', 'SOCIAL'],
+      externalUrl: 'https://institutonu.com.br/bolsas',
     },
     {
       title: 'Estágio em Engenharia de Software',
@@ -59,6 +60,7 @@ async function main() {
       requirements: ['Estar matriculado em um curso de graduação em exatas', 'Inglês intermediário'],
       deadline: new Date('2026-11-30'),
       capitals: ['ECONOMIC', 'SOCIAL', 'SYMBOLIC'],
+      externalUrl: 'https://careers.google.com/students/',
     },
     {
       title: 'Curso Preparatório ENEM Online',
@@ -72,6 +74,7 @@ async function main() {
       requirements: ['Nenhum pré-requisito'],
       deadline: new Date('2026-09-01'),
       capitals: ['CULTURAL'],
+      externalUrl: 'https://descomplica.com.br/enem/',
     },
     {
       title: 'Hackathon HackTheFuture',
@@ -87,6 +90,7 @@ async function main() {
       requirements: ['Equipes de 3 a 5 pessoas', 'Pelo menos um programador na equipe'],
       deadline: new Date('2026-08-20'),
       capitals: ['SOCIAL', 'SYMBOLIC', 'ECONOMIC'],
+      externalUrl: 'https://brasil.campus-party.org/',
     },
     {
       title: 'Mentoria Jovens Talentos',
@@ -100,6 +104,7 @@ async function main() {
       requirements: ['Disponibilidade para encontros semanais'],
       deadline: new Date('2026-07-30'),
       capitals: ['SOCIAL', 'SYMBOLIC', 'EMOTIONAL'],
+      externalUrl: 'https://estudar.org.br/lideranca',
     },
     {
       title: 'Bolsa de Iniciação Científica (PIBIC)',

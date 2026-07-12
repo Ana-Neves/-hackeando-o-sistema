@@ -145,7 +145,7 @@ export function StudentProfile() {
               <p>Você ainda não iniciou nenhuma missão.</p>
             </div>
           ) : myMissions.map((mission: any) => {
-             const progress = mission.mission?.steps ? Math.round(((mission.completedSteps?.length || 0) / mission.mission.steps.length) * 100) : 0;
+             const progress = mission.progress?.percentage || 0;
              return (
              <div key={mission.id} onClick={() => navigate(`/app/missoes/${mission.missionId}`)} className="bg-stone-50 border border-stone-200 rounded-2xl p-6 cursor-pointer hover:border-amber-300 transition-colors">
                <div className="flex items-start gap-4 mb-4">

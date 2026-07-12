@@ -55,7 +55,7 @@ export function BureaucracyDecoder() {
         <div className="grid md:grid-cols-2 gap-6">
           {guides?.map((guide) => {
             const Icon = guide.icon && IconMap[guide.icon] ? IconMap[guide.icon] : FileText;
-            const mappedCapitals = guide.relatedCapitals?.map(rc => rc.capitalType.name) || [];
+            const mappedCapitals = guide.relatedCapitals?.map(rc => rc.capitalType.id) || [];
 
             return (
               <div 

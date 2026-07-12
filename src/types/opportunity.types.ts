@@ -13,6 +13,7 @@ export interface Opportunity {
   requirements: string[];
   deadline?: string;
   relatedCapitals: string[];
+  externalUrl?: string;
 }
 
 export interface RecommendedOpportunity {

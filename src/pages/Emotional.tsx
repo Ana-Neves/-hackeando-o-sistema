@@ -66,12 +66,22 @@ export function Emotional() {
                 
                 <div className="flex items-center justify-between pt-4 border-t border-stone-100">
                   <span className="text-xs font-semibold text-stone-500">{resource.category}</span>
-                  <div className="flex gap-2">
-                    {resource.tags.slice(0, 3).map(tag => (
-                      <span key={tag} className="bg-rose-50 text-rose-700 px-2 py-1 rounded-md text-xs font-bold">
-                        {tag}
-                      </span>
-                    ))}
+                  <div className="flex items-center gap-3">
+                    {resource.link && (
+                      <button 
+                        onClick={(e) => { e.stopPropagation(); window.open(resource.link, '_blank'); }} 
+                        className="text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 px-3 py-1.5 rounded-lg transition-colors"
+                      >
+                        Acessar
+                      </button>
+                    )}
+                    <div className="flex gap-2">
+                      {resource.tags.slice(0, 2).map(tag => (
+                        <span key={tag} className="bg-rose-50 text-rose-700 px-2 py-1 rounded-md text-xs font-bold truncate max-w-[80px]">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </motion.div>

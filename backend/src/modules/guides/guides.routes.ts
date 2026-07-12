@@ -25,6 +25,8 @@ studentRouter.get('/:id', getGuideById);
 studentRouter.post('/:id/complete', markCompleted);
 
 // Admin
+adminRouter.get('/', getGuides);
+adminRouter.get('/:id', getGuideById);
 adminRouter.post('/', createGuide);
 adminRouter.put('/:id', updateGuide);
 adminRouter.delete('/:id', deleteGuide);

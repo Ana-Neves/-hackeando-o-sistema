@@ -29,7 +29,9 @@ studentRouter.post('/:id/start', startMission);
 studentRouter.post('/:id/steps/:stepId/complete', completeStep);
 studentRouter.post('/:id/complete', completeMission);
 
-// Admin CRUD routes
+// Admin CRUD
+adminRouter.get('/', getMissions);
+adminRouter.get('/:id', getMissionById);
 adminRouter.post('/', createMission);
 adminRouter.put('/:id', updateMission);
 adminRouter.delete('/:id', deleteMission);

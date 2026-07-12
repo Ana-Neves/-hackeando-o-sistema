@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Save, LogOut, Shield, Key, Trash2 } from 'lucide-react';
+import { ArrowLeft, Save, LogOut, Shield, Key, Trash } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { useProfile } from '../hooks/useProfile';
 
@@ -74,7 +74,7 @@ export function Settings() {
           <label className="block text-sm font-bold text-stone-700 mb-2 uppercase tracking-wide">Avatar</label>
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 rounded-full bg-stone-100 flex items-center justify-center text-3xl overflow-hidden shrink-0 border border-stone-200">
-               {(avatar.startsWith('http') || avatar.startsWith('blob:')) ? <img src={avatar} alt="Avatar" className="w-full h-full object-cover" /> : avatar}
+               {(typeof avatar === 'string' && (avatar.startsWith('http') || avatar.startsWith('blob:'))) ? <img src={avatar} alt="Avatar" className="w-full h-full object-cover" /> : avatar || '👩🏽‍🦱'}
             </div>
             <label className="cursor-pointer bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 px-4 py-2.5 rounded-xl font-bold transition-colors inline-block text-sm">
               Escolher imagem
@@ -149,7 +149,7 @@ export function Settings() {
              <LogOut className="w-4 h-4" /> Sair da conta
           </button>
           <button onClick={() => setShowDeleteModal(true)} className="bg-white border border-red-200 text-red-600 hover:bg-red-50 px-6 py-2.5 rounded-xl font-bold transition-colors inline-flex items-center gap-2">
-             <Trash2 className="w-4 h-4" /> Excluir conta
+             <Trash className="w-4 h-4" /> Excluir conta
           </button>
         </div>
       </div>

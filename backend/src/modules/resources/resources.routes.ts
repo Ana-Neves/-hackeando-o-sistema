@@ -27,6 +27,8 @@ studentRouter.post('/:id/save', saveResource);
 studentRouter.delete('/:id/save', removeSavedResource);
 
 // Admin
+adminRouter.get('/', getResources);
+adminRouter.get('/:id', getResourceById);
 adminRouter.post('/', createResource);
 adminRouter.put('/:id', updateResource);
 adminRouter.delete('/:id', deleteResource);

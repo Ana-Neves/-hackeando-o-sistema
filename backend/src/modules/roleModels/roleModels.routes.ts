@@ -21,6 +21,8 @@ studentRouter.get('/', getRoleModels);
 studentRouter.get('/:id', getRoleModelById);
 
 // Admin
+adminRouter.get('/', getRoleModels);
+adminRouter.get('/:id', getRoleModelById);
 adminRouter.post('/', createRoleModel);
 adminRouter.put('/:id', updateRoleModel);
 adminRouter.delete('/:id', deleteRoleModel);

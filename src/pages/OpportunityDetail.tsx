@@ -154,9 +154,11 @@ export function OpportunityDetail() {
           </div>
 
           <div className="flex flex-col gap-3">
-            <button className="w-full bg-stone-900 hover:bg-stone-800 text-white rounded-xl py-4 font-bold flex items-center justify-center gap-2 transition-colors">
-              Inscrever-se <ExternalLink className="w-4 h-4" />
-            </button>
+            {opp.externalUrl && (
+              <button onClick={() => window.open(opp.externalUrl, '_blank')} className="w-full bg-stone-900 hover:bg-stone-800 text-white rounded-xl py-4 font-bold flex items-center justify-center gap-2 transition-colors">
+                Inscrever-se <ExternalLink className="w-4 h-4" />
+              </button>
+            )}
             <button 
               onClick={handleToggleSave}
               disabled={saveMutation.isPending || removeMutation.isPending}

@@ -5,8 +5,49 @@ export class MissionsService {
   private calculateLevel(points: number): number {
     return Math.floor(points / 100) + 1;
   }
+  private async evaluateDynamicSteps(userId: string) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      include: {
+        profile: true,
+        savedOpps: true,
+        savedResources: true,
+      }
+    });
+
+    if (!user) return new Set<string>();
+
+    const allSteps = await prisma.missionStep.findMany();
+    const completedStepIds = new Set<string>();
+
+    for (const step of allSteps) {
+      let isCompleted = false;
+      const title = step.title.toLowerCase();
+      
+      if (title.includes('completar perfil') || title.includes('dados do perfil')) {
+        isCompleted = !!user.profile && !!user.profile.city && user.profile.interests.length > 0;
+      } else if (title.includes('oportunidade') || title.includes('explorar o radar')) {
+        isCompleted = user.savedOpps.length > 0;
+      } else if (title.includes('bateria') || title.includes('recurso') || title.includes('equilíbrio')) {
+        isCompleted = user.savedResources.length > 0;
+      }
+
+      if (isCompleted) {
+        completedStepIds.add(step.id);
+        await prisma.userMissionStep.upsert({
+          where: { userId_stepId: { userId, stepId: step.id } },
+          create: { userId, stepId: step.id },
+          update: {}
+        });
+      }
+    }
+
+    return completedStepIds;
+  }
 
   public async getUserMissions(userId: string) {
+    await this.evaluateDynamicSteps(userId);
+
     const userMissions = await prisma.userMission.findMany({
       where: { userId },
       include: {
@@ -25,6 +66,21 @@ export class MissionsService {
     });
 
     const completedStepIds = new Set(completedSteps.map((s) => s.stepId));
+
+    // Auto-complete missions if all steps are done
+    for (const um of userMissions) {
+      if (um.status !== 'COMPLETED') {
+        const completedCount = um.mission.steps.filter((s) => completedStepIds.has(s.id)).length;
+        if (completedCount === um.mission.steps.length && um.mission.steps.length > 0) {
+          try {
+            await this.completeMission(userId, um.missionId);
+            um.status = 'COMPLETED';
+          } catch (error) {
+            console.error('Auto-complete mission failed:', error);
+          }
+        }
+      }
+    }
 
     return userMissions.map((um) => {
       const steps = um.mission.steps.map((step) => ({
